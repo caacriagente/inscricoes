@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscrições · CAA</title>
+<script>
+/* Liga esta página ao Apps Script (folha "Inscrições IA CAA 2026-27") sem passar por script.google.com no navegador do aluno */
+window.CAA_API="https://script.google.com/macros/s/AKfycbxrkhs2p9KdPHmLSa1M7Js8zsVGc4teFMPCX7DEWStACze4jxyIwlapxgw1v5iuUjCPxQ/exec";
+window.caaApi=function(fn,args){return fetch(window.CAA_API,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,args:args||[]})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.erro||"Erro");return j.r})};
+window.google={script:{run:(function mk(ok,ko){return new Proxy({},{get:function(_,k){if(k==="withSuccessHandler")return function(h){return mk(h,ko)};if(k==="withFailureHandler")return function(h){return mk(ok,h)};return function(){var a=[].slice.call(arguments);window.caaApi(k,a).then(function(r){ok&&ok(r)},function(e){ko&&ko(e)})}}})})()}};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0f1a21);--card:light-dark(#fff,#16242d);--ink:light-dark(#20313d,#e6eef3);--mut:light-dark(#61717b,#9fb0ba);--line:light-dark(#dbe3e8,#2a3b46);
+--seg:#245a78;--ter:#3f8066;--qua:#76518f;--qui:#b87435;--sex:#8a6d1f;--ok:#3f8066;--warn:#b54a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;color:var(--seg);text-wrap:balance;font-weight:800}
+:root[data-theme=dark] h1{color:#8cc4e0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h1{color:#8cc4e0}}
+.sub{color:var(--mut);margin:0 0 22px}
+.who{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px}
+.who label{font-weight:800}
+select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.who select{flex:1 1 260px}
+.hint{color:var(--mut);font-size:14px;flex-basis:100%}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+.tabs button{flex:none;font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs small{font-weight:600;opacity:.75;margin-left:6px}
+.acts button{font-size:17px;padding:10px 22px}
+.months button{min-height:40px;padding:6px 16px;font-size:15px}
+.desc{margin:0 0 14px;max-width:70ch}
+.list{display:grid;gap:10px}
+.slot{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:12px 14px}
+.slot.mine{outline:2px solid var(--ok);outline-offset:-1px}
+.date{line-height:1.05}.date b{display:block;white-space:nowrap;font-size:30px;font-weight:800;color:var(--c)}
+.date.wk b{font-size:21px}
+.date span{font-size:13px;color:var(--mut);font-weight:600}
+.time{font-weight:800;font-size:18px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--ink);margin-left:6px}
+.seats{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}.seats i{width:14px;height:14px;border-radius:50%;border:2px solid var(--c)}.seats i.f{background:var(--c)}
+.names{font-size:14px;color:var(--mut)}
+.act{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.btn{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--c);color:#fff;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--warn);border:1px solid var(--line);font-weight:700}
+.btn:disabled{background:var(--line);color:var(--mut);cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.tabs button:focus-visible{outline:3px solid var(--qui);outline-offset:2px}
+.state{font-size:14px;font-weight:700;color:var(--mut);text-align:right}
+.msg{min-height:24px;font-weight:700;margin:10px 0;color:var(--ok)}.msg.err{color:var(--warn)}
+h2{font-size:24px;margin:36px 0 10px}
+h3{font-size:19px;margin:22px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;color:var(--mut);font-size:14px}
+.bar label{display:flex;gap:6px;align-items:center;min-height:44px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mut)}
+td.no{color:var(--warn);font-weight:700}
+.foot{color:var(--mut);font-size:13px;margin-top:24px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px;color:var(--mut)}
+@media(max-width:600px){.slot{grid-template-columns:82px minmax(0,1fr)}.date b{font-size:22px}.date.wk b{font-size:17px}.act{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}}
+@media(prefers-reduced-motion:no-preference){.slot{transition:transform .15s}}
+.scroll{overflow-x:auto}
+.adminlink{margin-top:28px;display:flex;justify-content:flex-end}
+a.link{display:inline-flex;align-items:center}
+.link{font:inherit;font-size:14px;background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:44px}
+.admin{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.admin h2{margin:0 0 6px}
+.admin p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=password],input[type=date],input[type=time],input[type=number],input[type=text]{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=number]{width:80px}input[type=password]{width:auto}
+input[type=checkbox]{width:22px;height:22px}
+.ed td{vertical-align:middle}.ed td.dn{color:var(--mut);font-size:14px;white-space:nowrap}
+.ed tr.del td{opacity:.45;text-decoration:line-through}
+.ed .wide{min-width:220px}.ed .mid{min-width:130px}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:14px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<h1>Atividades do CAA: inscreve-te!</h1>
+<p class="sub">Centro de Apoio ao Aluno · 2026/2027</p>
+<div class="who">
+<label for="aluno">O meu nome</label>
+<select id="aluno"><option value="">Escolhe o teu nome…</option></select>
+<div class="hint" id="hint">A carregar…</div>
+</div>
+<div class="tabs acts" id="acts" role="tablist" aria-label="Atividades"></div>
+<p class="desc" id="desc"></p>
+<div class="tabs months" id="tabs" role="tablist" aria-label="Meses"></div>
+<div class="msg" id="msg" role="status"></div>
+<div class="list" id="list"></div>
+<h2 id="rtitle">Resumo das inscrições</h2>
+<div class="bar"><label><input type="checkbox" id="falta"> Mostrar só quem ainda não está inscrito</label><span id="tot"></span></div>
+<table class="stack" id="resumo"></table>
+<p class="foot" id="foot"></p>
+<div class="adminlink"><a class="link" href="gestao.html">Equipa do CAA</a></div>
+</div>
+<script>
+{
+let CFG=null,GOF={},ACTS=[],AB={},SESS=[],BYID={},state={},me="",act="",tab="",busy=false,PIN="",draft=null,adraft=null,eact="",armed=false;
+const MN=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],MS=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const DAYN=["segunda","terça","quarta","quinta","sexta","sábado","domingo"],COL=["--seg","--ter","--qua","--qui","--sex","--sex","--sex"];
+const MODOS=["Uma no total","Uma por mês","Várias"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>("0"+n).slice(-2);
+const now=new Date(),TODAY=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+const mins=h=>{const m=String(h||"").match(/^(\d{1,2})[h:](\d{2})$/);return m?+m[1]*60+ +m[2]:NaN};
+const dow=d=>{const p=d.split("-").map(Number);return(new Date(p[0],p[1]-1,p[2]).getDay()+6)%7};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):"";
+const lista=s=>state[s.id]||[];
+const short=n=>{const p=n.split(" ");return p[0]+" "+p[p.length-1][0]+"."};
+const dd=s=>{const p=s.data.split("-");return(+p[2])+"/"+(+p[1])};
+const lbl=s=>(s.nome?s.nome+" · ":"")+(s.data?dd(s):DAYN[s.w])+" · "+s.ini;
+const mLabel=m=>cap(MN[+m.slice(5)-1]);
+const actSess=id=>SESS.filter(s=>s.atividade===id);
+const monthsOf=id=>[...new Set(actSess(id).filter(s=>s.m).map(s=>s.m))];
+const visActs=()=>ACTS.filter(a=>a.ativa);
+const mineOf=(n,id)=>actSess(id).filter(s=>lista(s).includes(n));
+function msg(t,err){const el=$("msg");el.textContent=t;el.className="msg"+(err?" err":"")}
+function conflict(n,s){const a=mins(s.ini),b=mins(s.fim);return(CFG.explicacoes[n]||[]).some(k=>{const[d,t]=k.split("-");if(+d!==s.w)return false;const x=mins(t);return x<b&&x+50>a})}
+function sameRule(a,s,x){if(x.atividade!==s.atividade)return false;if(a.modo==="Uma no total")return true;if(a.modo==="Uma por mês")return!s.data||!x.data||s.m===x.m;return false}
+function overlap(a,b){if(!(mins(a.ini)<mins(b.fim)&&mins(b.ini)<mins(a.fim)))return false;return(a.data&&b.data&&a.data===b.data)||(!a.data&&!b.data&&a.w===b.w)}
+function setData(d){
+ACTS=d.atividades||[];AB={};ACTS.forEach(a=>AB[a.id]=a);
+SESS=d.sessoes.map(s=>({...s,w:s.dia,m:s.data?s.data.slice(0,7):"",key:s.dia+"-"+s.ini}))
+.sort((a,b)=>{const ka=(a.data||"0")+a.w+a.ini,kb=(b.data||"0")+b.w+b.ini;return ka<kb?-1:ka>kb?1:0});
+BYID={};SESS.forEach(s=>BYID[s.id]=s);state=d.inscricoes||{};
+const vis=visActs();if(!vis.some(a=>a.id===act))act=(vis[0]||{}).id||"";
+fixTab();
+}
+function fixTab(){const ms=monthsOf(act);if(!ms.includes(tab))tab=ms.find(m=>m>=TODAY.slice(0,7))||ms[0]||""}
+function init(cfg){
+CFG=cfg;cfg.grupos.forEach(([g,ns])=>ns.forEach(n=>GOF[n]=g));
+try{const v=localStorage.getItem("caa-atividade");if(v)act=v}catch(e){}
+setData(cfg);
+try{const v=localStorage.getItem("ia-aluno");if(GOF[v])me=v}catch(e){}
+$("aluno").innerHTML='<option value="">Escolhe o teu nome…</option>'+cfg.grupos.map(([g,ns])=>`<optgroup label="${esc(g)}">${ns.map(n=>`<option${n===me?" selected":""}>${esc(n)}</option>`).join("")}</optgroup>`).join("");
+msg("");render();
+}
+function render(){
+const vis=visActs(),a=AB[act];
+$("acts").innerHTML=vis.map(x=>{const ok=me&&mineOf(me,x.id).length;return`<button role="tab" aria-selected="${x.id===act}" data-act="${esc(x.id)}">${esc(x.nome)}${ok?"<small>✓</small>":""}</button>`}).join("");
+$("acts").hidden=vis.length<2;
+$("desc").textContent=a?a.desc:"";
+if(!a){$("hint").textContent="De momento não há inscrições abertas.";$("tabs").innerHTML="";$("list").innerHTML="";$("resumo").innerHTML="";$("tot").textContent="";$("foot").textContent="";return}
+const all=actSess(act),months=monthsOf(act),mine=me?mineOf(me,act):[];
+const showTabs=a.modo==="Uma por mês"&&months.length>1;
+$("tabs").hidden=!showTabs;
+$("tabs").innerHTML=showTabs?months.map(k=>{const s=mine.find(x=>x.m===k);return`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${mLabel(k)}${s?"<small>✓ "+dd(s)+"</small>":""}</button>`}).join(""):"";
+const shown=showTabs?all.filter(s=>!s.m||s.m===tab):all;
+let h;
+if(!me)h="Escolhe o teu nome para veres os horários em que podes participar. Só aparecem disponíveis as horas em que não tens explicação.";
+else if(!all.length)h=GOF[me]+" · Os horários desta atividade ainda não estão definidos.";
+else if(a.modo==="Uma por mês"){const cur=mine.find(x=>x.m===tab);h=`${GOF[me]} · ${cur?"Já estás inscrito este mês. Podes mudar para outro horário.":"Ainda não estás inscrito em "+(tab?MN[+tab.slice(5)-1]:"nenhuma sessão")+"."}`}
+else if(a.modo==="Uma no total")h=`${GOF[me]} · ${mine.length?"Estás inscrito: "+lbl(mine[0])+". Podes mudar para outro horário.":"Escolhe um horário."}`;
+else h=`${GOF[me]} · ${mine.length?"Estás inscrito em "+mine.length+" horário"+(mine.length>1?"s":"")+".":"Podes inscrever-te em vários horários."}`;
+$("hint").textContent=h;
+$("list").innerHTML=shown.map(s=>{
+const l=lista(s),n=l.length,MAX=s.lugares,isMine=me&&l.includes(me),past=s.data&&s.data<TODAY,conf=me&&conflict(me,s);
+const own=me&&CFG.horaGrupo[s.key]===GOF[me];
+const swap=me&&!isMine&&mine.some(x=>sameRule(a,s,x));
+const clash=me&&!isMine&&SESS.some(x=>x.atividade!==act&&lista(x).includes(me)&&overlap(s,x));
+let btn="",st="";
+if(isMine){btn=`<button class="btn ghost" data-out="${esc(s.id)}"${past?" disabled":""}>Cancelar</button>`;st="Estás inscrito ✓"}
+else if(past)st="Já decorreu";
+else if(!me)btn=`<button class="btn" disabled>Inscrever</button>`;
+else if(conf)st="Tens explicação a esta hora";
+else if(clash)st="Tens outra atividade a esta hora";
+else if(n>=MAX)st="Cheio";
+else btn=`<button class="btn" data-in="${esc(s.id)}">${swap?"Mudar para aqui":"Inscrever"}</button>`;
+let dt;
+if(s.data){const p=s.data.split("-");dt=`<div class="date"><b>${+p[2]} ${MS[+p[1]-1]}</b><span>${DAYN[s.w]}</span></div>`}
+else dt=`<div class="date wk"><b>${cap(DAYN[s.w])}</b><span>todas as semanas</span></div>`;
+return`<div class="slot${isMine?" mine":""}" style="--c:var(${COL[s.w]})">${dt}
+<div><div class="time">${s.nome?esc(s.nome)+" · ":""}${esc(s.ini)}–${esc(s.fim)}${own?'<span class="tag">o teu horário de psicologia</span>':""}</div>
+<div class="seats" aria-label="${n} de ${MAX} lugares ocupados">${Array.from({length:MAX},(_,i)=>`<i class="${i<n?"f":""}"></i>`).join("")}<span class="names">&nbsp;${Math.max(0,MAX-n)} livre${MAX-n===1?"":"s"}</span></div>
+<div class="names">${l.map(x=>esc(short(x))).join(", ")||"Ainda sem inscritos"}</div></div>
+<div class="act">${st?`<span class="state">${esc(st)}</span>`:""}${btn}</div></div>`}).join("")||`<div class="empty">${all.length?"Não há horários neste mês.":"Os horários desta atividade ainda não estão definidos. Volta a espreitar em breve."}</div>`;
+// Resumo
+$("rtitle").textContent="Resumo das inscrições · "+a.nome;
+const perMonth=a.modo==="Uma por mês"&&months.length>0;
+const cols=perMonth?months:[""];
+const only=$("falta").checked;let missing=0;
+const rows=CFG.grupos.flatMap(([g,ns])=>ns.map(n=>{const ms=mineOf(n,act);const cells=cols.map(k=>{const ss=perMonth?ms.filter(x=>x.m===k||!x.m):ms;if(!ss.length){missing++;return'<td class="no">—</td>'}return`<td>${ss.map(x=>esc(lbl(x))).join("<br>")}</td>`});const miss=cells.some(c=>c.includes('class="no"'));return(!only||miss)?`<tr><td>${esc(n)}</td><td>${esc(g)}</td>${cells.join("")}</tr>`:""})).join("");
+$("resumo").innerHTML=`<thead><tr><th>Aluno</th><th>Grupo</th>${cols.map(k=>`<th>${k?mLabel(k):"Inscrição"}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length+2}">Todos os alunos estão inscritos.</td></tr>`}</tbody>`;
+const total=Object.keys(GOF).length*cols.length;$("tot").textContent=`${total-missing} de ${total} inscriç${total===1?"ão":"ões"} feitas`;
+$("foot").textContent=a.modo==="Uma por mês"?'Cada aluno escolhe uma sessão por mês. Para mudar, carrega em "Mudar para aqui" noutra sessão do mesmo mês.':a.modo==="Uma no total"?'Cada aluno escolhe um horário. Para mudar, carrega em "Mudar para aqui" noutro horário.':"Cada aluno pode inscrever-se em vários horários.";
+}
+function call(fn,args,ok){
+if(busy)return;busy=true;msg("A guardar…");
+google.script.run.withSuccessHandler(r=>{busy=false;setData(r);msg(ok);render()})
+.withFailureHandler(e=>{busy=false;msg((e&&e.message)||"Não foi possível guardar. Tenta outra vez.",true);refresh()})[fn](...args);
+}
+function refresh(){google.script.run.withSuccessHandler(c=>{setData(c);render()}).estado()}
+/* ---- alunos ---- */
+$("aluno").addEventListener("change",e=>{me=e.target.value;try{localStorage.setItem("ia-aluno",me)}catch(_){}msg("");render()});
+$("falta").addEventListener("change",()=>CFG&&render());
+$("acts").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;act=b.dataset.act;try{localStorage.setItem("caa-atividade",act)}catch(_){}fixTab();msg("");render()});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;msg("");render()});
+$("list").addEventListener("click",e=>{const i=e.target.closest("[data-in]"),o=e.target.closest("[data-out]");
+if(i){const s=BYID[i.dataset.in];call("inscrever",[me,s.id],`${me}: inscrito em ${AB[s.atividade].nome}, ${lbl(s)}.`)}
+if(o){const s=BYID[o.dataset.out];call("cancelar",[me,s.id],`Inscrição de ${me} (${lbl(s)}) cancelada.`)}});
+google.script.run.withSuccessHandler(init).withFailureHandler(e=>{$("hint").textContent="Não foi possível carregar as inscrições. Atualiza a página.";}).getConfig();
+}
+</script>
+</body>
+</html>
