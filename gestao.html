@@ -97,6 +97,7 @@ input[type=checkbox]{width:22px;height:22px}
 .login{max-width:420px}.login label{display:block;font-weight:700;margin:10px 0 4px}
 .login input{width:100%}
 .ed input.exp{min-width:240px}
+.acts2 label{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:14px;min-height:30px}.acts2 input{width:20px;height:20px}
 @media(max-width:600px){.slot.adm{grid-template-columns:1fr;gap:4px}.slot.adm .date b{display:inline;font-size:20px}.slot.adm .date span{margin-left:8px}}
 </style>
 </head>
@@ -144,6 +145,7 @@ const lbl=s=>(s.nome?s.nome+" · ":"")+(s.data?dd(s):DAYN[s.w])+" · "+s.ini;
 const mLabel=m=>cap(MN[+m.slice(5)-1]);
 const actSess=id=>SESS.filter(s=>s.atividade===id);
 const toTime=h=>{const m=mins(h);return isNaN(m)?"":pad(Math.floor(m/60))+":"+pad(m%60)};
+const eleg=(n,id)=>{const l=((D&&D.atividadesAluno)||{})[n];return!l||!l.length||l.includes(id)};
 const TURMA=n=>{const a=ALU.find(x=>x.nome===n);return a?a.turma:""};
 function msg(t,err){const el=$("msg");el.textContent=t;el.className="msg"+(err?" err":"")}
 function amsg(t,err,id){const el=$(id||"amsg");if(el){el.textContent=t;el.className="msg"+(err?" err":"")}else msg(t,err)}
@@ -188,7 +190,7 @@ const cards=shown.map(s=>{
 const l=lista(s),n=l.length,full=n>=s.lugares,isPast=s.data&&s.data<TODAY;
 const dt=s.data?`<div class="date"><b>${+s.data.split("-")[2]} ${MS[+s.data.split("-")[1]-1]}</b><span>${DAYN[s.w]}</span></div>`:`<div class="date wk"><b>${cap(DAYN[s.w])}</b><span>todas as semanas</span></div>`;
 const chips=l.map(x=>`<span class="chip">${esc(x)}<small>${esc(TURMA(x))}</small><button type="button" data-rm="${esc(s.id)}" data-n="${esc(x)}" aria-label="Tirar ${esc(x)}" title="Tirar da sessão">✕</button></span>`).join("");
-const opts=turmas.map(([g,ns])=>{const f=ns.filter(x=>!l.includes(x));return f.length?`<optgroup label="${esc(g)}">${f.map(x=>`<option value="${esc(x)}">${esc(x)}${conflict(x,s)?" · tem explicação":""}</option>`).join("")}</optgroup>`:""}).join("");
+const opts=turmas.map(([g,ns])=>{const f=ns.filter(x=>!l.includes(x)&&eleg(x,act));return f.length?`<optgroup label="${esc(g)}">${f.map(x=>`<option value="${esc(x)}">${esc(x)}${conflict(x,s)?" · tem explicação":""}</option>`).join("")}</optgroup>`:""}).join("");
 return`<div class="slot adm${isPast?" past":""}" style="--c:var(${COL[s.w]})">${dt}<div>
 <div class="time">${s.nome?esc(s.nome)+" · ":""}${esc(s.ini)}–${esc(s.fim)}<span class="count${full?" full":""}">${n}/${s.lugares}${full?" · cheio":""}</span></div>
 <div class="chips">${chips||'<span class="names">Sem inscritos</span>'}</div>
@@ -198,8 +200,8 @@ return`<div class="slot adm${isPast?" past":""}" style="--c:var(${COL[s.w]})">${
 const months=[...new Set(all.filter(s=>s.m).map(s=>s.m))];
 const perMonth=a.modo==="Uma por mês"&&months.length>0,cols=perMonth?months:[""];
 let missing=0;
-const rows=turmas.flatMap(([g,ns])=>ns.map(n=>{const ms=all.filter(s=>lista(s).includes(n));const cells=cols.map(k=>{const ss=perMonth?ms.filter(x=>x.m===k||!x.m):ms;if(!ss.length){missing++;return'<td class="no">—</td>'}return`<td>${ss.map(x=>esc(lbl(x))).join("<br>")}</td>`});const miss=cells.some(c=>c.includes('class="no"'));return(!only||miss)?`<tr><td>${esc(n)}</td><td>${esc(g)}</td>${cells.join("")}</tr>`:""})).join("");
-const total=ALU.length*cols.length;
+const rows=turmas.flatMap(([g,ns])=>ns.filter(n=>eleg(n,act)).map(n=>{const ms=all.filter(s=>lista(s).includes(n));const cells=cols.map(k=>{const ss=perMonth?ms.filter(x=>x.m===k||!x.m):ms;if(!ss.length){missing++;return'<td class="no">—</td>'}return`<td>${ss.map(x=>esc(lbl(x))).join("<br>")}</td>`});const miss=cells.some(c=>c.includes('class="no"'));return(!only||miss)?`<tr><td>${esc(n)}</td><td>${esc(g)}</td>${cells.join("")}</tr>`:""})).join("");
+const total=ALU.filter(x=>eleg(x.nome,act)).length*cols.length;
 $("view").innerHTML=`<div class="bar"><label>Atividade ${actSelect("act",act)}</label><label><input type="checkbox" id="past"${past?" checked":""}> Mostrar sessões que já passaram</label></div>
 <p class="names">Aqui pode inscrever ou tirar qualquer aluno, mesmo que tenha explicação, a sessão esteja cheia ou já tenha passado. Se o aluno já estiver noutro horário que a regra da atividade não deixa acumular, muda para este.</p>
 <div class="list">${cards}</div>
@@ -233,21 +235,21 @@ $("view").innerHTML=`<div class="admin">
 <div class="row" style="margin-top:12px"><button type="button" class="btn sec" id="addS">+ Acrescentar horário</button><button type="button" class="btn" style="--c:var(--ter)" id="saveS">Guardar horários</button></div><div class="msg" id="amsg"></div></div>`;
 }
 /* ---- alunos ---- */
-function loadAlunos(){ald=ALU.map(a=>({orig:a.nome,nome:a.nome,turma:a.turma,exp:a.exp,del:false}));alArmed=false}
+function loadAlunos(){ald=ALU.map(a=>({orig:a.nome,nome:a.nome,turma:a.turma,exp:a.exp,ativ:(a.ativ&&a.ativ.length)?a.ativ.slice():ACTS.map(x=>x.id),del:false}));alArmed=false}
 function nInsc(n){return SESS.reduce((t,s)=>t+(lista(s).includes(n)?1:0),0)}
 function renderAlu(){
 const turmas=[...new Set(ald.map(a=>a.turma).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt",{numeric:true}));
 const ql=q.trim().toLowerCase();
 const rows=ald.map((a,i)=>{if(ql&&!(a.nome+" "+a.turma).toLowerCase().includes(ql))return"";const dis=a.del?" disabled":"";const n=a.orig?nInsc(a.orig):0;
 return`<tr class="${a.del?"del":""}" data-i="${i}" data-k="al"><td><input type="text" class="mid" data-f="nome" value="${esc(a.nome)}" aria-label="Nome"${dis}></td>
-<td><input type="text" data-f="turma" list="turmas" value="${esc(a.turma)}" aria-label="Turma" style="min-width:90px"${dis}></td>
+<td><input type="text" data-f="turma" list="turmas" value="${esc(a.turma)}" aria-label="Turma" style="min-width:110px"${dis}></td>
 <td><input type="text" class="exp" data-f="exp" value="${esc(a.exp)}" placeholder="ex.: seg 08h10; sex 10h10" aria-label="Explicações"${dis}></td>
-<td>${n}</td><td><button type="button" class="btn sm ${a.del?"sec":"ghost"}" data-adel="${i}">${a.del?"Repor":"Remover"}</button></td></tr>`}).join("");
+<td class="acts2">${ACTS.map(x=>`<label title="${esc(x.nome)}"><input type="checkbox" data-av="${esc(x.id)}"${a.ativ.includes(x.id)?" checked":""}${dis}> ${esc(x.nome)}</label>`).join("")}</td><td>${n}</td><td><button type="button" class="btn sm ${a.del?"sec":"ghost"}" data-adel="${i}">${a.del?"Repor":"Remover"}</button></td></tr>`}).join("");
 $("view").innerHTML=`<div class="admin">
-<h2>Alunos</h2><p>Os alunos aparecem na lista da página de inscrições, agrupados por turma. Nas explicações, escreva o dia e a hora de início de cada uma, separados por ponto e vírgula (ex.: <b>seg 08h10; sex 10h10</b>). Cada explicação conta como 50 minutos e bloqueia as sessões a essa hora. Se mudar o nome de um aluno, as inscrições dele acompanham a mudança.</p>
+<h2>Alunos</h2><p>Os alunos aparecem na lista da página de inscrições, agrupados por turma. Nas explicações, escreva o dia e a hora de início de cada uma, separados por ponto e vírgula (ex.: <b>seg 08h10; sex 10h10</b>). Cada explicação conta como 50 minutos e bloqueia as sessões a essa hora. Se mudar o nome de um aluno, as inscrições dele acompanham a mudança. Em "Atividades", marque aquelas em que o aluno se pode inscrever.</p>
 <div class="bar"><label>Procurar <input type="text" id="q" value="${esc(q)}" placeholder="Nome ou turma" style="width:220px"></label><span>${ald.filter(a=>!a.del).length} alunos</span></div>
 <datalist id="turmas">${turmas.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>
-<div class="scroll"><table class="stack ed"><thead><tr><th>Nome</th><th>Turma</th><th>Explicações</th><th>Inscrições</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="5">Nenhum aluno encontrado.</td></tr>'}</tbody></table></div>
+<div class="scroll"><table class="stack ed"><thead><tr><th>Nome</th><th>Turma</th><th>Explicações</th><th>Atividades</th><th>Inscrições</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="5">Nenhum aluno encontrado.</td></tr>'}</tbody></table></div>
 <div class="row" style="margin-top:12px"><button type="button" class="btn sec" id="addAl">+ Novo aluno</button><button type="button" class="btn" style="--c:var(--ter)" id="saveAl">Guardar alunos</button></div><div class="msg" id="amsgAl"></div></div>`;
 }
 /* ---- eventos ---- */
@@ -264,6 +266,7 @@ if(f==="data"){const sel=tr.querySelector('[data-f="dia"]');if(val){sel.value=St
 draft[i][f]=val;armed=false});
 view.addEventListener("change",e=>{
 const t=e.target;
+if(t.dataset.av){const i=+t.closest("tr").dataset.i,id=t.dataset.av,l=ald[i].ativ;if(t.checked){if(!l.includes(id))l.push(id)}else ald[i].ativ=l.filter(x=>x!==id);alArmed=false;return}
 if(t.id==="act"){act=t.value;render();return}
 if(t.id==="eact"){eact=t.value;loadDraft();renderHor();return}
 if(t.id==="past"){past=t.checked;render();return}
@@ -287,12 +290,13 @@ const lost=draft.filter(x=>x.del&&x.id).reduce((a,x)=>a+(state[x.id]||[]).length
 if(lost&&!armed){armed=true;amsg(`Atenção: os horários removidos têm ${lost} inscriç${lost===1?"ão":"ões"}, que vão ser apagadas. Carregue outra vez em "Guardar horários" para confirmar.`,true);return}
 run("guardarSessoes",[eact,keep.map(({id,nome,data,dia,ini,fim,lugares})=>({id,nome,data,dia,ini,fim,lugares}))],"Horários guardados. Os alunos já veem as alterações.","amsg",loadDraft);return}
 const ar=t.closest("[data-adel]");if(ar){const i=+ar.dataset.adel;if(!ald[i].orig)ald.splice(i,1);else ald[i].del=!ald[i].del;alArmed=false;renderAlu();return}
-if(t.id==="addAl"){q="";ald.unshift({orig:"",nome:"",turma:"",exp:"",del:false});renderAlu();const f=view.querySelector('[data-f="nome"]');f&&f.focus();return}
+if(t.id==="addAl"){q="";ald.unshift({orig:"",nome:"",turma:"",exp:"",ativ:ACTS.filter(x=>x.ativa).map(x=>x.id),del:false});renderAlu();const f=view.querySelector('[data-f="nome"]');f&&f.focus();return}
 if(t.id==="saveAl"){const keep=ald.filter(a=>!a.del);
 if(keep.some(a=>!a.nome.trim()||!a.turma.trim())){amsg("Cada aluno precisa de nome e turma.",true,"amsgAl");return}
+if(keep.some(a=>!a.ativ.length)){amsg("Cada aluno precisa de pelo menos uma atividade marcada.",true,"amsgAl");return}
 const lost=ald.filter(a=>a.del&&a.orig).reduce((s,a)=>s+nInsc(a.orig),0);
 if(lost&&!alArmed){alArmed=true;amsg(`Atenção: os alunos removidos têm ${lost} inscriç${lost===1?"ão":"ões"}, que vão ser apagadas. Carregue outra vez em "Guardar alunos" para confirmar.`,true,"amsgAl");return}
-run("guardarAlunos",[keep.map(({orig,nome,turma,exp})=>({orig,nome,turma,exp}))],"Alunos guardados. A lista da página de inscrições já está atualizada.","amsgAl",loadAlunos);return}
+run("guardarAlunos",[keep.map(({orig,nome,turma,exp,ativ})=>({orig,nome,turma,exp,ativ}))],"Alunos guardados. A lista da página de inscrições já está atualizada.","amsgAl",loadAlunos);return}
 });
 try{const s=JSON.parse(sessionStorage.getItem("caa-gestao")||"null");if(s){TOK=s[0];WHO=s[1];abrir()}}catch(_){}
 }
