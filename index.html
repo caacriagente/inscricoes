@@ -128,9 +128,12 @@ const eleg=(n,id)=>{const l=((CFG&&CFG.atividadesAluno)||{})[n];return!l||!l.len
 const visActs=()=>ACTS.filter(a=>a.ativa&&(!me||eleg(me,a.id)));
 const mineOf=(n,id)=>actSess(id).filter(s=>lista(s).includes(n));
 function msg(t,err){const el=$("msg");el.textContent=t;el.className="msg"+(err?" err":"")}
-function conflict(n,s){const a=mins(s.ini),b=mins(s.fim);return(CFG.explicacoes[n]||[]).some(k=>{const[d,t]=k.split("-");if(+d!==s.w)return false;const x=mins(t);return x<b&&x+50>a})}
+const fimM=s=>{const a=mins(s.ini),b=mins(s.fim);return b<=a?b+1440:b};
+const horas=s=>esc(s.ini)+"–"+esc(s.fim)+(mins(s.fim)<=mins(s.ini)?" (dia seguinte)":"");
+const dCurta=d=>{const p=d.split("-");return(+p[2])+"/"+(+p[1])};
+function conflict(n,s){const a=mins(s.ini),b=Math.min(fimM(s),1440);return(CFG.explicacoes[n]||[]).some(k=>{const[d,t]=k.split("-");if(+d!==s.w)return false;const x=mins(t);return x<b&&x+50>a})}
 function sameRule(a,s,x){if(x.atividade!==s.atividade)return false;if(a.modo==="Uma no total")return true;if(a.modo==="Uma por mês")return!s.data||!x.data||s.m===x.m;return false}
-function overlap(a,b){if(!(mins(a.ini)<mins(b.fim)&&mins(b.ini)<mins(a.fim)))return false;return(a.data&&b.data&&a.data===b.data)||(!a.data&&!b.data&&a.w===b.w)}
+function overlap(a,b){if(!(mins(a.ini)<fimM(b)&&mins(b.ini)<fimM(a)))return false;return(a.data&&b.data&&a.data===b.data)||(!a.data&&!b.data&&a.w===b.w)}
 function setData(d){
 ACTS=d.atividades||[];AB={};ACTS.forEach(a=>AB[a.id]=a);
 SESS=d.sessoes.map(s=>({...s,w:s.dia,m:s.data?s.data.slice(0,7):"",key:s.dia+"-"+s.ini}))
@@ -154,7 +157,7 @@ const a=AB[act];
 $("acts").innerHTML=vis.map(x=>{const ok=me&&mineOf(me,x.id).length;return`<button role="tab" aria-selected="${x.id===act}" data-act="${esc(x.id)}">${esc(x.nome)}${ok?"<small>✓</small>":""}</button>`}).join("");
 $("acts").hidden=vis.length<2;
 if(me&&!vis.length){$("desc").textContent="";$("hint").textContent=GOF[me]+" · De momento não há atividades abertas para ti.";$("tabs").innerHTML="";$("list").innerHTML="";$("resumo").innerHTML="";$("tot").textContent="";$("foot").textContent="";$("rtitle").textContent="";return}
-$("desc").textContent=a?a.desc:"";
+$("desc").textContent=a?a.desc+(a.ate?(a.desc?" ":"")+(TODAY>a.ate?"As inscrições fecharam a ":"Inscrições até ")+dCurta(a.ate)+".":""):"";
 if(!a){$("hint").textContent="De momento não há inscrições abertas.";$("tabs").innerHTML="";$("list").innerHTML="";$("resumo").innerHTML="";$("tot").textContent="";$("foot").textContent="";return}
 const all=actSess(act),months=monthsOf(act),mine=me?mineOf(me,act):[];
 const showTabs=a.modo==="Uma por mês"&&months.length>1;
@@ -169,13 +172,14 @@ else if(a.modo==="Uma no total")h=`${GOF[me]} · ${mine.length?"Estás inscrito:
 else h=`${GOF[me]} · ${mine.length?"Estás inscrito em "+mine.length+" horário"+(mine.length>1?"s":"")+".":"Podes inscrever-te em vários horários."}`;
 $("hint").textContent=h;
 $("list").innerHTML=shown.map(s=>{
-const l=lista(s),n=l.length,MAX=s.lugares,isMine=me&&l.includes(me),past=s.data&&s.data<TODAY,conf=me&&conflict(me,s);
+const l=lista(s),n=l.length,MAX=s.lugares,isMine=me&&l.includes(me),past=s.data&&s.data<TODAY,fechado=!!(a.ate&&TODAY>a.ate),conf=me&&!a.ignoraExp&&conflict(me,s);
 const own=me&&CFG.horaGrupo[s.key]===GOF[me];
 const swap=me&&!isMine&&mine.some(x=>sameRule(a,s,x));
 const clash=me&&!isMine&&SESS.some(x=>x.atividade!==act&&lista(x).includes(me)&&overlap(s,x));
 let btn="",st="";
-if(isMine){btn=`<button class="btn ghost" data-out="${esc(s.id)}"${past?" disabled":""}>Cancelar</button>`;st="Estás inscrito ✓"}
+if(isMine){btn=`<button class="btn ghost" data-out="${esc(s.id)}"${past||fechado?" disabled":""}>Cancelar</button>`;st="Estás inscrito ✓"}
 else if(past)st="Já decorreu";
+else if(fechado)st="Inscrições fechadas";
 else if(!me)btn=`<button class="btn" disabled>Inscrever</button>`;
 else if(conf)st="Tens explicação a esta hora";
 else if(clash)st="Tens outra atividade a esta hora";
@@ -185,8 +189,8 @@ let dt;
 if(s.data){const p=s.data.split("-");dt=`<div class="date"><b>${+p[2]} ${MS[+p[1]-1]}</b><span>${DAYN[s.w]}</span></div>`}
 else dt=`<div class="date wk"><b>${cap(DAYN[s.w])}</b><span>todas as semanas</span></div>`;
 return`<div class="slot${isMine?" mine":""}" style="--c:var(${COL[s.w]})">${dt}
-<div><div class="time">${s.nome?esc(s.nome)+" · ":""}${esc(s.ini)}–${esc(s.fim)}${own?'<span class="tag">o teu horário de psicologia</span>':""}</div>
-<div class="seats" aria-label="${n} de ${MAX} lugares ocupados">${Array.from({length:MAX},(_,i)=>`<i class="${i<n?"f":""}"></i>`).join("")}<span class="names">&nbsp;${Math.max(0,MAX-n)} livre${MAX-n===1?"":"s"}</span></div>
+<div><div class="time">${s.nome?esc(s.nome)+" · ":""}${horas(s)}${own?'<span class="tag">o teu horário de psicologia</span>':""}${s.pagamento?`<span class="tag">${esc(s.pagamento)} € · pagar no CAA</span>`:""}</div>
+<div class="seats" aria-label="${n} de ${MAX} lugares ocupados">${MAX<=12?Array.from({length:MAX},(_,i)=>`<i class="${i<n?"f":""}"></i>`).join(""):""}<span class="names">&nbsp;${Math.max(0,MAX-n)} livre${MAX-n===1?"":"s"}</span></div>
 <div class="names">${l.map(x=>esc(short(x))).join(", ")||"Ainda sem inscritos"}</div></div>
 <div class="act">${st?`<span class="state">${esc(st)}</span>`:""}${btn}</div></div>`}).join("")||`<div class="empty">${all.length?"Não há horários neste mês.":"Os horários desta atividade ainda não estão definidos. Volta a espreitar em breve."}</div>`;
 // Resumo
