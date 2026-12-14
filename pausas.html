@@ -56,9 +56,26 @@ tfoot td.nm{text-align:left}
 .legend{color:var(--mut);font-size:13px;margin:10px 0 0}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 10px}
 .printonly{display:none}
+.vista{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.vista button{font:inherit;font-weight:800;font-size:14px;min-height:40px;padding:6px 14px;border:0;background:var(--card);color:var(--mut);cursor:pointer}
+.vista button[aria-pressed=true]{background:var(--head);color:#fff}
+.rel{display:grid;gap:14px}
+.rt{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:auto}
+.rt table td,.rt table th{text-align:center}.rt table td:first-child,.rt table th:first-child,.rt table td:nth-child(2),.rt table th:nth-child(2){text-align:left}
+.rt thead th{position:static;font-size:12px}.rt td.big{font-size:18px;font-weight:800;color:var(--head)}
+.rt tfoot td{position:static}
+.dias{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.dl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dl h3{margin:0;font-size:17px}.dl .d{color:var(--mut);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.dl .tot{font-size:26px;font-weight:800;color:var(--head);margin:4px 0 2px}.dl .tot small{font-size:14px;color:var(--mut);font-weight:700}
+.dl .tt{color:var(--mut);font-size:13px;margin-bottom:8px}
+.dl ol{margin:0;padding-left:26px;font-size:14px}.dl li{padding:2px 0;border-bottom:1px dashed var(--line)}
+.dl li span{color:var(--mut);font-size:12px}.dl li em{font-style:normal;font-size:12px;font-weight:700;color:var(--pend);margin-left:6px}
+.dl .vaz{color:var(--mut);font-size:14px}
+.dl .pr{margin-top:10px}
 @media print{body{background:#fff;color:#000;font-size:11px}.wrap{max-width:none;padding:0}.noprint{display:none!important}.printonly{display:block}
 .grid{overflow:visible;max-height:none;border:0}thead th,td.nm,tfoot td,tr.g td{position:static}th,td{border:1px solid #999;padding:3px 4px}
-.cards{grid-template-columns:repeat(4,1fr)}.card{border:1px solid #999}input[type=checkbox]{width:13px;height:13px}}
+.cards{grid-template-columns:repeat(4,1fr)}.dias{grid-template-columns:1fr 1fr}.dl{break-inside:avoid;border:1px solid #999}.rt{border:0}.dl li em{color:#000}body.um .rt,body.um .dl:not(.alvo){display:none!important}body.um .dias{grid-template-columns:1fr}.card{border:1px solid #999}input[type=checkbox]{width:13px;height:13px}}
 </style>
 </head>
 <body>
@@ -77,6 +94,7 @@ tfoot td.nm{text-align:left}
 
 <section id="app" hidden>
 <div class="tools noprint">
+<div class="vista" role="group" aria-label="Vista"><button type="button" id="vReg" aria-pressed="true">Registo</button><button type="button" id="vRel" aria-pressed="false">Inscritos por dia</button></div>
 <select id="act" aria-label="Atividade"></select>
 <input type="search" id="q" placeholder="Procurar aluno" aria-label="Procurar aluno">
 <select id="turma" aria-label="Turma"></select>
@@ -88,15 +106,16 @@ tfoot td.nm{text-align:left}
 </div>
 <h2 class="printonly" id="ptitle"></h2>
 <div class="msg noprint" id="msg" role="status"></div>
-<div class="cards" id="cards"></div>
+<div id="reg"><div class="cards" id="cards"></div>
 <div class="grid"><table id="tab"></table></div>
-<p class="legend noprint"><span class="sw" style="background:var(--pendbg);border:1px solid var(--pend)"></span>vai, mas falta pagar ou entregar a autorização<span class="sw" style="background:var(--okbg);border:1px solid var(--ok)"></span>tudo tratado</p>
+<p class="legend noprint"><span class="sw" style="background:var(--pendbg);border:1px solid var(--pend)"></span>vai, mas falta pagar ou entregar a autorização<span class="sw" style="background:var(--okbg);border:1px solid var(--ok)"></span>tudo tratado</p></div>
+<div class="rel" id="rel" hidden></div>
 <p class="legend printonly" id="pdata"></p>
 </section>
 </div>
 <script>
 {
-let TOK="",WHO="",D=null,ACTS=[],AB={},SESS=[],state={},act="",q="",turma="",mostrar="todos",pend=0,chain=Promise.resolve();
+let TOK="",WHO="",D=null,ACTS=[],AB={},SESS=[],state={},act="",q="",turma="",mostrar="todos",vista="reg",pend=0,chain=Promise.resolve();
 const DAYN=["seg","ter","qua","qui","sex","sáb","dom"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -107,7 +126,7 @@ const vai=(s,n)=>(state[s.id]||[]).includes(n);
 const pago=(s,n)=>has(D.pagos,s.id,n), aut=(s,n)=>has(D.autorizacoes,s.id,n);
 const eur=v=>(+v).toLocaleString("pt-PT")+" €";
 function diaLbl(s){if(!s.data)return s.nome||"";const p=s.data.split("-").map(Number);if(noite(s)){const d=new Date(p[0],p[1]-1,p[2]+1);return`${p[2]}→${d.getDate()}/${d.getMonth()+1}`}return`${p[2]}/${p[1]} · ${DAYN[(new Date(p[0],p[1]-1,p[2]).getDay()+6)%7]}`}
-function msg(t,err){const el=$("msg");el.textContent=t;el.className="msg"+(err?" err":"")}
+function msg(t,err){const el=$("msg");el.textContent=t;el.className="msg noprint"+(err?" err":"")}
 function api(fn,...a){return caaApi(fn,[TOK,...a])}
 function setD(d){D=d;ACTS=d.atividades||[];AB={};ACTS.forEach(a=>AB[a.id]=a);SESS=d.sessoes||[];state=d.inscricoes||{};
  if(!AB[act]){const pr=ACTS.find(a=>!a.ativa&&SESS.some(s=>s.atividade===a.id))||ACTS.find(a=>!a.ativa)||ACTS[0];act=pr?pr.id:""}}
@@ -128,7 +147,7 @@ function render(){
  $("turma").innerHTML='<option value="">Todas as turmas</option>'+grupos.map(([g])=>`<option${g===turma?" selected":""}>${esc(g)}</option>`).join("");
  $("mostrar").value=mostrar;
  if(!a){$("cards").innerHTML="";$("tab").innerHTML="";return}
- $("ptitle").textContent=a.nome+" · registo";
+ $("ptitle").textContent=a.nome+(vista==="rel"?" · inscritos por dia":" · registo");
  const ss=dias();
  // cartões de resumo
  $("cards").innerHTML=ss.map(s=>{const l=(state[s.id]||[]).filter(elig),n=l.length;
@@ -152,6 +171,30 @@ function render(){
  const foot='<tr><td class="nm">Total</td><td></td>'+ss.map(s=>{const l=(state[s.id]||[]).filter(elig);let c=`<td class="first">${l.length}</td>`;if(s.pagamento)c+=`<td>${l.filter(x=>pago(s,x)).length}</td>`;if(s.autorizacao)c+=`<td>${l.filter(x=>aut(s,x)).length}</td>`;return c}).join("")+"</tr>";
  $("tab").innerHTML=`<thead>${h1}${h2}</thead><tbody>${body||`<tr><td class="nm" colspan="${2+ss.reduce((t,s)=>t+sub(s),0)}">Nenhum aluno para mostrar.</td></tr>`}</tbody><tfoot>${foot}</tfoot>`;
  $("pdata").textContent="Impresso a "+new Date().toLocaleString("pt-PT");
+ $("reg").hidden=vista!=="reg";$("rel").hidden=vista!=="rel";$("mostrar").hidden=vista!=="reg";
+ $("vReg").setAttribute("aria-pressed",vista==="reg");$("vRel").setAttribute("aria-pressed",vista==="rel");
+ if(vista==="rel")relacao(ss,grupos,ql);
+}
+function relacao(ss,grupos,ql){
+ const tg={};grupos.forEach(([g,ns])=>ns.forEach(n=>tg[n]=g));
+ const gs=grupos.map(([g])=>g).filter(g=>!turma||g===turma);
+ const lista=s=>(state[s.id]||[]).filter(elig).filter(n=>!turma||tg[n]===turma).filter(n=>!ql||n.toLowerCase().includes(ql))
+  .sort((a,b)=>{const x=grupos.findIndex(([g])=>g===tg[a]),y=grupos.findIndex(([g])=>g===tg[b]);return x-y||a.localeCompare(b,"pt")});
+ const usa=gs.filter(g=>ss.some(s=>lista(s).some(n=>tg[n]===g)));
+ const temP=ss.some(s=>s.pagamento),temA=ss.some(s=>s.autorizacao);
+ let t='<div class="rt"><table><thead><tr><th>Dia</th><th>Atividade</th><th>Inscritos</th>'+usa.map(g=>`<th>${esc(g)}</th>`).join("")+(temP?"<th>Pagos</th>":"")+(temA?"<th>Autorizações</th>":"")+"</tr></thead><tbody>";
+ let tot=0;
+ ss.forEach(s=>{const l=lista(s);tot+=l.length;
+  t+=`<tr><td><b>${esc(diaLbl(s))}</b></td><td>${esc(s.nome||"")}</td><td class="big">${l.length}</td>`+usa.map(g=>{const c=l.filter(n=>tg[n]===g).length;return`<td>${c||"–"}</td>`}).join("")
+   +(temP?`<td>${s.pagamento?l.filter(n=>pago(s,n)).length+" de "+l.length:"–"}</td>`:"")+(temA?`<td>${s.autorizacao?l.filter(n=>aut(s,n)).length+" de "+l.length:"–"}</td>`:"")+"</tr>"});
+ const al=new Set();ss.forEach(s=>lista(s).forEach(n=>al.add(n)));
+ t+=`</tbody><tfoot><tr><td colspan="2">Total de inscrições · ${al.size} ${al.size===1?"aluno diferente":"alunos diferentes"}</td><td class="big">${tot}</td>`+usa.map(g=>`<td>${ss.reduce((x,s)=>x+lista(s).filter(n=>tg[n]===g).length,0)}</td>`).join("")+(temP?"<td></td>":"")+(temA?"<td></td>":"")+"</tr></tfoot></table></div>";
+ t+='<div class="dias">'+ss.map(s=>{const l=lista(s);
+  const pt=usa.map(g=>[g,l.filter(n=>tg[n]===g).length]).filter(x=>x[1]).map(x=>`${esc(x[0])}: ${x[1]}`).join(" · ");
+  return`<div class="dl" data-s="${esc(s.id)}"><span class="d">${esc(diaLbl(s))}</span><h3>${esc(s.nome||"")}</h3><div class="tot">${l.length} <small>${l.length===1?"aluno":"alunos"}${s.lugares?" · "+s.lugares+" lugares":""}</small></div><div class="tt">${pt||"&nbsp;"}</div>`
+   +(l.length?"<ol>"+l.map(n=>{const f=[];if(s.pagamento&&!pago(s,n))f.push("falta pagar");if(s.autorizacao&&!aut(s,n))f.push("falta autorização");return`<li>${esc(n)} <span>${esc(tg[n]||"")}</span>${f.length?`<em>${f.join(" · ")}</em>`:""}</li>`}).join("")+"</ol>":'<p class="vaz">Ainda ninguém inscrito.</p>')
+   +`<div class="pr noprint"><button class="link" type="button" data-pr="${esc(s.id)}">Imprimir a lista deste dia</button></div></div>`}).join("")+"</div>";
+ $("rel").innerHTML=t;
 }
 // alterações: aparecem logo e são guardadas por ordem
 function mudar(k,sid,n,on){
@@ -171,6 +214,10 @@ $("turma").addEventListener("change",e=>{turma=e.target.value;render()});
 $("mostrar").addEventListener("change",e=>{mostrar=e.target.value;render()});
 $("q").addEventListener("input",e=>{q=e.target.value;render()});
 $("imprimir").addEventListener("click",()=>window.print());
+$("vReg").addEventListener("click",()=>{vista="reg";render()});
+$("vRel").addEventListener("click",()=>{vista="rel";render()});
+$("rel").addEventListener("click",e=>{const b=e.target.closest("[data-pr]");if(!b)return;
+ document.querySelectorAll(".dl").forEach(d=>d.classList.toggle("alvo",d.dataset.s===b.dataset.pr));document.body.classList.add("um");window.print();document.body.classList.remove("um")});
 window.addEventListener("beforeunload",e=>{if(pend){e.preventDefault();e.returnValue=""}});
 try{const s=JSON.parse(sessionStorage.getItem("caa-gestao")||"null");if(s){TOK=s[0];WHO=s[1];abrir()}}catch(_){}
 }
