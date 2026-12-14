@@ -11,7 +11,7 @@ window.caaApi=function(fn,args){return fetch(window.CAA_API,{method:"POST",crede
 window.google={script:{run:(function mk(ok,ko){return new Proxy({},{get:function(_,k){if(k==="withSuccessHandler")return function(h){return mk(h,ko)};if(k==="withFailureHandler")return function(h){return mk(ok,h)};return function(){var a=[].slice.call(arguments);window.caaApi(k,a).then(function(r){ok&&ok(r)},function(e){ko&&ko(e)})}}})})()}};
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f8fa,#0f1a21);--card:light-dark(#fff,#16242d);--ink:light-dark(#20313d,#e6eef3);--mut:light-dark(#61717b,#9fb0ba);--line:light-dark(#dbe3e8,#2a3b46);
 --seg:#245a78;--ter:#3f8066;--qua:#76518f;--qui:#b87435;--sex:#8a6d1f;--ok:#3f8066;--warn:#b54a3a}
@@ -81,13 +81,63 @@ input[type=checkbox]{width:22px;height:22px}
 .ed .wide{min-width:220px}.ed .mid{min-width:130px}
 .btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn.sm{min-height:40px;padding:6px 12px;font-size:14px}
+
+/* ---- Tema dos cartazes do CAA ---- */
+:root,:root[data-theme=dark]{color-scheme:light;--bg:#fff;--card:#fff;--ink:#1f1f2e;--mut:#5d6070;--line:#dfe3ec;--soft:#f4f6fb;
+--azul:#5fc4e1;--lilas:#7687c3;--amarelo:#ffcd00;--rosa:#ef798a;--verde:#56baa2;--laranja:#ee7219;--vermelho:#ea5045;--pessego:#f7a941;--navy:#1f1f2e;--indigo:#4c51a1;
+--seg:#4c51a1;--ter:#2e8a72;--qua:#6a5bb0;--qui:#d0600c;--sex:#c4475c;--ok:#2e8a72;--warn:#c2410c}
+body{background:#fff;color:var(--ink)}
+h1,h2,h3,.btn,.tabs button,.date b,.time,.kick,.stk,.band .t{font-family:Jost,"Nunito Sans",system-ui,sans-serif}
+.hero{position:relative;background:var(--hb,var(--azul));padding:24px max(4vw,16px) 40px;min-height:280px}
+.hero .in{max-width:1000px;margin:0 auto;position:relative;z-index:1}
+.logo{display:inline-block;background:#fff;padding:6px 10px}.logo img{display:block;height:52px;width:auto}
+.kick{margin:26px 0 0;font-size:clamp(14px,1.6vw,18px);letter-spacing:.22em;text-transform:uppercase;font-weight:500;color:var(--navy)}
+.hero h1,:root[data-theme=dark] .hero h1{margin:0;font-size:clamp(40px,7vw,78px);line-height:1;font-weight:600;color:var(--navy);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero h1{color:var(--navy)}}
+.tan{position:absolute;right:0;top:0;width:clamp(120px,15vw,185px);height:auto;pointer-events:none}
+.stk{position:absolute;right:max(4vw,16px);bottom:-58px;width:150px;height:150px;border-radius:50%;background:var(--sb,var(--amarelo));display:grid;place-items:center;text-align:center;font-weight:600;font-size:20px;line-height:1.1;color:var(--navy);transform:rotate(-8deg);z-index:2;padding:20px}
+.lead{padding-right:170px}
+.lead h2{margin:0;color:var(--indigo);font-size:clamp(26px,3.4vw,34px);font-weight:600;line-height:1.15}
+.lead p{margin:4px 0 20px;font-size:17px}
+.wrap{padding-top:30px}
+.who{background:var(--soft);border:0;border-radius:4px;border-left:8px solid var(--amarelo)}
+select,input[type=password],input[type=date],input[type=time],input[type=number],input[type=text],input[type=search]{border-radius:4px;border:1.5px solid var(--line);background:#fff}
+.tabs button{border-radius:4px;border:1.5px solid var(--indigo);background:#fff;color:var(--indigo);font-weight:600;font-size:17px}
+.tabs button[aria-selected=true]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+.months button{font-size:16px}
+.slot{border-radius:4px;border:1.5px solid var(--line);border-left:10px solid var(--c)}
+.date b{font-weight:600}
+.tag{background:color-mix(in srgb,var(--c) 14%,#fff)}
+.btn{border-radius:4px;font-weight:600;font-size:17px}
+.btn.sec{background:var(--amarelo);color:var(--navy);border:0}
+.btn.ghost{border:1.5px solid var(--line)}
+.admin,.empty{border-radius:4px}
+.admin{border:1.5px solid var(--line)}
+.login{border-top:8px solid var(--verde)}
+table{border-radius:0;border:1.5px solid var(--line)}
+thead th,th{background:var(--soft);color:var(--mut)}
+h2{color:var(--indigo);font-weight:600}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.tabs button:focus-visible{outline:3px solid var(--laranja)}
+.band{background:var(--indigo);color:var(--amarelo);padding:22px max(4vw,16px);margin-top:20px}
+.band .in{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.band .t{font-size:clamp(18px,2.2vw,24px);font-weight:600}
+.band a{color:#fff;font-size:14px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+input[type=checkbox]{accent-color:var(--ter)}
+.sq{display:flex;gap:4px}.sq i{width:13px;height:13px;display:block}
+@media(max-width:700px){.hero{min-height:0;padding-bottom:26px}.tan{width:96px}.stk{display:none}.lead{padding-right:0}.hero h1{font-size:clamp(32px,10vw,48px)}}
+@media print{.hero,.band,.lead{display:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<header class="hero" style="--hb:var(--laranja);--sb:var(--amarelo)"><svg class="tan" viewBox="0 0 250 270" aria-hidden="true"><polygon points="0,90 90,25 90,90" fill="#56baa2"/><polygon points="90,25 180,25 250,75 250,90 90,90" fill="#ee7219"/><polygon points="0,90 180,90 180,270" fill="#5fc4e1"/><polygon points="0,90 180,270 0,270" fill="#7687c3"/><rect x="180" y="90" width="22" height="88" fill="#ea5045"/><rect x="202" y="90" width="22" height="88" fill="#ef798a"/><rect x="224" y="90" width="26" height="88" fill="#ea5045"/><polygon points="180,178 250,178 250,215 180,270" fill="#ffcd00"/><polygon points="250,215 250,270 180,270" fill="#ee7219"/><circle cx="105" cy="140" r="40" fill="#f7a941"/></svg>
+<div class="in"><span class="logo"><img src="data:image/jpeg;base64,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" alt="Centro de Apoio ao Aluno"></span>
+<p class="kick">Atividades do CAA</p>
+<h1>Inscreve-te!</h1></div>
+<div class="stk" aria-hidden="true">Escolhe a tua atividade!</div>
+</header>
 <div class="wrap">
-<h1>Atividades do CAA: inscreve-te!</h1>
-<p class="sub">Centro de Apoio ao Aluno · 2026/2027</p>
+<div class="lead"><h2>Um lugar à tua espera.</h2><p>Escolhe o teu nome, a atividade e o horário que te dá jeito.</p></div>
 <div class="who">
 <label for="aluno">O meu nome</label>
 <select id="aluno"><option value="">Escolhe o teu nome…</option></select>
@@ -102,8 +152,8 @@ input[type=checkbox]{width:22px;height:22px}
 <div class="bar"><label><input type="checkbox" id="falta"> Mostrar só quem ainda não está inscrito</label><span id="tot"></span></div>
 <table class="stack" id="resumo"></table>
 <p class="foot" id="foot"></p>
-<div class="adminlink"><a class="link" href="gestao.html">Equipa do CAA</a></div>
 </div>
+<footer class="band"><div class="in"><span class="t">Este é o teu espaço. Aproveita-o.</span><span><a href="gestao.html">Equipa do CAA</a></span><span class="sq" aria-hidden="true"><i style="background:#7687c3"></i><i style="background:#5fc4e1"></i><i style="background:#56baa2"></i><i style="background:#ffcd00"></i><i style="background:#f7a941"></i><i style="background:#ee7219"></i><i style="background:#ea5045"></i><i style="background:#ef798a"></i></span></div></footer>
 <script>
 {
 let CFG=null,GOF={},ACTS=[],AB={},SESS=[],BYID={},state={},me="",act="",tab="",busy=false,PIN="",draft=null,adraft=null,eact="",armed=false;
