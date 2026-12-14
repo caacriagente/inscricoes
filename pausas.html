@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Registo das pausas letivas · CAA</title>
+<script>
+/* Liga esta página ao Apps Script (folha "Inscrições IA CAA 2026-27") sem passar por script.google.com no navegador do aluno */
+window.CAA_API="https://script.google.com/macros/s/AKfycbxrkhs2p9KdPHmLSa1M7Js8zsVGc4teFMPCX7DEWStACze4jxyIwlapxgw1v5iuUjCPxQ/exec";
+window.caaApi=function(fn,args){return fetch(window.CAA_API,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,args:args||[]})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.erro||"Erro");return j.r})};
+window.google={script:{run:(function mk(ok,ko){return new Proxy({},{get:function(_,k){if(k==="withSuccessHandler")return function(h){return mk(h,ko)};if(k==="withFailureHandler")return function(h){return mk(ok,h)};return function(){var a=[].slice.call(arguments);window.caaApi(k,a).then(function(r){ok&&ok(r)},function(e){ko&&ko(e)})}}})})()}};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#14171c);--card:light-dark(#fffdf9,#1c2027);--ink:light-dark(#1f2329,#e8e6e1);--mut:light-dark(#6b6f76,#9aa0a8);--line:light-dark(#e2ddd3,#2c313a);
+--head:light-dark(#4b4f9e,#8f94e0);--ok:#2f7d5b;--okbg:light-dark(#e3f2ea,#1d3a2d);--pend:#b26a00;--pendbg:light-dark(#fff2d9,#3b2e14);--warn:#b54a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Nunito Sans",system-ui,sans-serif}
+.wrap{max-width:1400px;margin:0 auto;padding:clamp(16px,3vw,32px) max(3vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.1;color:var(--head);font-weight:800}
+.who{color:var(--mut);font-size:14px}
+.link{font:inherit;font-size:14px;background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;padding:6px 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.login{max-width:380px}.login label{display:block;font-weight:700;margin:10px 0 4px}
+input[type=text],input[type=password],input[type=search],select{font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.btn{font:inherit;font-weight:800;min-height:42px;padding:8px 16px;border-radius:8px;border:0;background:var(--head);color:#fff;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.msg{min-height:22px;font-weight:700;color:var(--ok);margin:6px 0}.msg.err{color:var(--warn)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tools>*{flex:0 1 auto}.tools select{width:auto}.tools input[type=search]{width:220px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:3px}
+.card b{font-size:15px}.card .d{color:var(--mut);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.card .n{font-size:13px}.card .p{color:var(--pend);font-weight:700;font-size:13px}.card .k{color:var(--ok);font-weight:700;font-size:13px}
+.grid{overflow:auto;max-height:calc(100vh - 140px);border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--card);z-index:2;font-size:12px;color:var(--mut);text-align:center;vertical-align:bottom}
+thead tr:first-child th{top:0}thead tr:nth-child(2) th{top:42px}
+thead tr:first-child th.day{color:var(--ink);font-size:13px;border-left:2px solid var(--line);height:42px}
+th.day small{display:block;font-weight:600;color:var(--mut);max-width:180px;overflow:hidden;text-overflow:ellipsis}
+td.c{text-align:center}td.c.first,th.first{border-left:2px solid var(--line)}
+td.nm,th.nm{position:sticky;left:0;background:var(--card);z-index:1;text-align:left;font-weight:700}
+thead th.nm{z-index:3}
+td.tm{color:var(--mut);font-size:13px}
+tr.g td{background:color-mix(in srgb,var(--head) 8%,var(--card));font-weight:800;color:var(--head);font-size:13px;position:sticky;left:0}
+td.pend{background:var(--pendbg)}td.ok{background:var(--okbg)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok);cursor:pointer;margin:0;vertical-align:middle}
+input[type=checkbox]:disabled{opacity:.25;cursor:default}
+tfoot td{position:sticky;bottom:0;background:var(--card);font-weight:800;border-top:2px solid var(--line);font-size:13px;text-align:center}
+tfoot td.nm{text-align:left}
+.legend{color:var(--mut);font-size:13px;margin:10px 0 0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 10px}
+.printonly{display:none}
+@media print{body{background:#fff;color:#000;font-size:11px}.wrap{max-width:none;padding:0}.noprint{display:none!important}.printonly{display:block}
+.grid{overflow:visible;max-height:none;border:0}thead th,td.nm,tfoot td,tr.g td{position:static}th,td{border:1px solid #999;padding:3px 4px}
+.cards{grid-template-columns:repeat(4,1fr)}.card{border:1px solid #999}input[type=checkbox]{width:13px;height:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Registo das pausas letivas</h1><span class="who noprint" id="who"></span></header>
+
+<section class="panel login" id="login">
+<p style="margin:0 0 6px;color:var(--mut)">Só para a equipa do CAA. Usa o mesmo acesso da página de gestão.</p>
+<form id="loginf">
+<label for="u">Utilizador</label><input type="text" id="u" autocomplete="username" autocapitalize="none" required>
+<label for="p">Palavra-passe</label><input type="password" id="p" autocomplete="current-password" required>
+<div style="margin-top:14px"><button class="btn">Entrar</button></div>
+</form>
+<div class="msg" id="lmsg" role="status"></div>
+</section>
+
+<section id="app" hidden>
+<div class="tools noprint">
+<select id="act" aria-label="Atividade"></select>
+<input type="search" id="q" placeholder="Procurar aluno" aria-label="Procurar aluno">
+<select id="turma" aria-label="Turma"></select>
+<select id="mostrar" aria-label="Mostrar">
+<option value="todos">Todos os alunos</option><option value="vai">Só quem vai</option><option value="pend">Só com pagamento ou autorização em falta</option>
+</select>
+<button class="btn sec" id="imprimir" type="button">Imprimir</button>
+<a class="link" href="gestao.html">Mudar dias e custos (gestão)</a>
+</div>
+<h2 class="printonly" id="ptitle"></h2>
+<div class="msg noprint" id="msg" role="status"></div>
+<div class="cards" id="cards"></div>
+<div class="grid"><table id="tab"></table></div>
+<p class="legend noprint"><span class="sw" style="background:var(--pendbg);border:1px solid var(--pend)"></span>vai, mas falta pagar ou entregar a autorização<span class="sw" style="background:var(--okbg);border:1px solid var(--ok)"></span>tudo tratado</p>
+<p class="legend printonly" id="pdata"></p>
+</section>
+</div>
+<script>
+{
+let TOK="",WHO="",D=null,ACTS=[],AB={},SESS=[],state={},act="",q="",turma="",mostrar="todos",pend=0,chain=Promise.resolve();
+const DAYN=["seg","ter","qua","qui","sex","sáb","dom"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mins=h=>{const m=String(h||"").match(/^(\d{1,2})[h:](\d{2})$/);return m?+m[1]*60+ +m[2]:NaN};
+const noite=s=>mins(s.fim)<=mins(s.ini);
+const has=(obj,sid,n)=>((obj||{})[sid]||[]).includes(n);
+const vai=(s,n)=>(state[s.id]||[]).includes(n);
+const pago=(s,n)=>has(D.pagos,s.id,n), aut=(s,n)=>has(D.autorizacoes,s.id,n);
+const eur=v=>(+v).toLocaleString("pt-PT")+" €";
+function diaLbl(s){if(!s.data)return s.nome||"";const p=s.data.split("-").map(Number);if(noite(s)){const d=new Date(p[0],p[1]-1,p[2]+1);return`${p[2]}→${d.getDate()}/${d.getMonth()+1}`}return`${p[2]}/${p[1]} · ${DAYN[(new Date(p[0],p[1]-1,p[2]).getDay()+6)%7]}`}
+function msg(t,err){const el=$("msg");el.textContent=t;el.className="msg"+(err?" err":"")}
+function api(fn,...a){return caaApi(fn,[TOK,...a])}
+function setD(d){D=d;ACTS=d.atividades||[];AB={};ACTS.forEach(a=>AB[a.id]=a);SESS=d.sessoes||[];state=d.inscricoes||{};
+ if(!AB[act]){const pr=ACTS.find(a=>!a.ativa&&SESS.some(s=>s.atividade===a.id))||ACTS.find(a=>!a.ativa)||ACTS[0];act=pr?pr.id:""}}
+function sair(){TOK="";try{sessionStorage.removeItem("caa-gestao")}catch(_){}$("app").hidden=true;$("login").hidden=false;$("who").textContent=""}
+function abrir(){$("lmsg").textContent="A carregar…";$("lmsg").className="msg";
+ api("dadosGestao").then(d=>{setD(d);$("login").hidden=true;$("app").hidden=false;$("lmsg").textContent="";$("who").innerHTML=esc(WHO)+' · <button class="link" id="sair">Sair</button>';$("sair").onclick=sair;render()})
+ .catch(e=>{sair();$("lmsg").className="msg err";$("lmsg").textContent=(e&&e.message)||"Não foi possível carregar."})}
+$("loginf").addEventListener("submit",e=>{e.preventDefault();$("lmsg").className="msg";$("lmsg").textContent="A verificar…";
+ caaApi("entrar",[$("u").value,$("p").value]).then(r=>{TOK=r.token;WHO=r.utilizador;try{sessionStorage.setItem("caa-gestao",JSON.stringify([TOK,WHO]))}catch(_){}$("p").value="";abrir()})
+ .catch(er=>{$("lmsg").className="msg err";$("lmsg").textContent=(er&&er.message)||"Não foi possível entrar."})});
+function dias(){return SESS.filter(s=>s.atividade===act).slice().sort((x,y)=>{const a=(x.data||"0")+x.ini,b=(y.data||"0")+y.ini;return a<b?-1:a>b?1:0})}
+const elig=n=>{const l=(D.atividadesAluno||{})[n];return!l||!l.length||l.includes(act)};
+function pendente(n,ss){return ss.some(s=>vai(s,n)&&((s.pagamento&&!pago(s,n))||(s.autorizacao&&!aut(s,n))))}
+function render(){
+ const a=AB[act];
+ $("act").innerHTML=ACTS.map(x=>`<option value="${esc(x.id)}"${x.id===act?" selected":""}>${esc(x.nome)}</option>`).join("");
+ const grupos=(D.grupos||[]);
+ $("turma").innerHTML='<option value="">Todas as turmas</option>'+grupos.map(([g])=>`<option${g===turma?" selected":""}>${esc(g)}</option>`).join("");
+ $("mostrar").value=mostrar;
+ if(!a){$("cards").innerHTML="";$("tab").innerHTML="";return}
+ $("ptitle").textContent=a.nome+" · registo";
+ const ss=dias();
+ // cartões de resumo
+ $("cards").innerHTML=ss.map(s=>{const l=(state[s.id]||[]).filter(elig),n=l.length;
+  let h=`<div class="card"><span class="d">${esc(diaLbl(s))}</span><b>${esc(s.nome||"")}</b><span class="n">${n} ${n===1?"vai":"vão"}</span>`;
+  if(s.pagamento){const p=l.filter(x=>pago(s,x)).length;h+=p<n?`<span class="p">Pagos ${p} de ${n} · faltam ${eur((n-p)*s.pagamento)}</span>`:`<span class="k">Pagos ${p} de ${n} · ${eur(p*s.pagamento)}</span>`}
+  if(s.autorizacao){const z=l.filter(x=>aut(s,x)).length;h+=z<n?`<span class="p">Autorizações ${z} de ${n}</span>`:`<span class="k">Autorizações ${z} de ${n}</span>`}
+  return h+"</div>"}).join("")||'<div class="card">Esta atividade ainda não tem dias. Acrescente-os na gestão.</div>';
+ // tabela
+ const sub=s=>1+(s.pagamento?1:0)+(s.autorizacao?1:0);
+ let h1='<tr><th class="nm" rowspan="2">Aluno</th><th rowspan="2">Turma</th>'+ss.map(s=>`<th class="day" colspan="${sub(s)}">${esc(diaLbl(s))}<small>${esc(s.nome||"")}</small></th>`).join("")+"</tr>";
+ let h2="<tr>"+ss.map(s=>`<th class="first">Vai</th>`+(s.pagamento?`<th>Pago<br>${esc(s.pagamento)} €</th>`:"")+(s.autorizacao?"<th>Autoriz.</th>":"")).join("")+"</tr>";
+ const ql=q.trim().toLowerCase();let body="",shown=0;
+ grupos.forEach(([g,ns])=>{if(turma&&g!==turma)return;
+  const rows=ns.filter(elig).filter(n=>!ql||n.toLowerCase().includes(ql)).filter(n=>mostrar==="todos"||(mostrar==="vai"?ss.some(s=>vai(s,n)):pendente(n,ss))).map(n=>{shown++;
+   return`<tr><td class="nm">${esc(n)}</td><td class="tm">${esc(g)}</td>`+ss.map(s=>{const v=vai(s,n),falta=v&&((s.pagamento&&!pago(s,n))||(s.autorizacao&&!aut(s,n)));const cls=v?(falta?" pend":" ok"):"";
+    let c=`<td class="c first${cls}"><input type="checkbox" data-k="vai" data-s="${esc(s.id)}" data-n="${esc(n)}"${v?" checked":""} aria-label="${esc(n)} vai a ${esc(diaLbl(s))}"></td>`;
+    if(s.pagamento)c+=`<td class="c${cls}"><input type="checkbox" data-k="pago" data-s="${esc(s.id)}" data-n="${esc(n)}"${pago(s,n)?" checked":""}${v?"":" disabled"} aria-label="${esc(n)} pagou ${esc(diaLbl(s))}"></td>`;
+    if(s.autorizacao)c+=`<td class="c${cls}"><input type="checkbox" data-k="aut" data-s="${esc(s.id)}" data-n="${esc(n)}"${aut(s,n)?" checked":""}${v?"":" disabled"} aria-label="${esc(n)} entregou a autorização de ${esc(diaLbl(s))}"></td>`;
+    return c}).join("")+"</tr>"}).join("");
+  if(rows)body+=`<tr class="g"><td colspan="${2+ss.reduce((t,s)=>t+sub(s),0)}">${esc(g)}</td></tr>`+rows});
+ const foot='<tr><td class="nm">Total</td><td></td>'+ss.map(s=>{const l=(state[s.id]||[]).filter(elig);let c=`<td class="first">${l.length}</td>`;if(s.pagamento)c+=`<td>${l.filter(x=>pago(s,x)).length}</td>`;if(s.autorizacao)c+=`<td>${l.filter(x=>aut(s,x)).length}</td>`;return c}).join("")+"</tr>";
+ $("tab").innerHTML=`<thead>${h1}${h2}</thead><tbody>${body||`<tr><td class="nm" colspan="${2+ss.reduce((t,s)=>t+sub(s),0)}">Nenhum aluno para mostrar.</td></tr>`}</tbody><tfoot>${foot}</tfoot>`;
+ $("pdata").textContent="Impresso a "+new Date().toLocaleString("pt-PT");
+}
+// alterações: aparecem logo e são guardadas por ordem
+function mudar(k,sid,n,on){
+ const s=SESS.find(x=>x.id===sid);
+ if(k==="vai"&&!on&&(pago(s,n)||aut(s,n))){msg(`${n} já tem pagamento ou autorização registados neste dia. Desmarque-os primeiro.`,true);render();return}
+ const L=(o,v)=>{o[sid]=(o[sid]||[]).filter(x=>x!==n);if(v)o[sid].push(n)};
+ if(k==="vai")L(state,on);else if(k==="pago")L(D.pagos=D.pagos||{},on);else L(D.autorizacoes=D.autorizacoes||{},on);
+ render();pend++;msg("A guardar…");
+ const fn=k==="vai"?(on?"inscreverAdmin":"cancelarAdmin"):k==="pago"?"marcarPago":"marcarAutorizacao";
+ const args=k==="vai"?[n,sid]:[n,sid,on];
+ chain=chain.then(()=>api(fn,...args)).then(d=>{pend--;if(!pend){setD(d);render();msg("Guardado.")}})
+ .catch(e=>{pend=0;const m=(e&&e.message)||"Não foi possível guardar.";if(/sess[aã]o terminou/i.test(m)){sair();$("lmsg").textContent=m;return}msg(m+" A recarregar…",true);chain=Promise.resolve();abrir()});
+}
+$("tab").addEventListener("change",e=>{const t=e.target;if(!t.dataset.k)return;mudar(t.dataset.k,t.dataset.s,t.dataset.n,t.checked)});
+$("act").addEventListener("change",e=>{act=e.target.value;render()});
+$("turma").addEventListener("change",e=>{turma=e.target.value;render()});
+$("mostrar").addEventListener("change",e=>{mostrar=e.target.value;render()});
+$("q").addEventListener("input",e=>{q=e.target.value;render()});
+$("imprimir").addEventListener("click",()=>window.print());
+window.addEventListener("beforeunload",e=>{if(pend){e.preventDefault();e.returnValue=""}});
+try{const s=JSON.parse(sessionStorage.getItem("caa-gestao")||"null");if(s){TOK=s[0];WHO=s[1];abrir()}}catch(_){}
+}
+</script>
+</body>
+</html>

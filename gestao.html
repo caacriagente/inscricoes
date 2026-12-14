@@ -132,7 +132,7 @@ table.ctl input[type=checkbox]{width:22px;height:22px}
 <div class="msg" id="msg" role="status"></div>
 <div id="view"></div>
 </section>
-<p class="foot"><a class="link" href="./">Página dos alunos</a></p>
+<p class="foot"><a class="link" href="pausas.html">Registo das pausas letivas</a> · <a class="link" href="./">Página dos alunos</a></p>
 </div>
 <script>
 {
@@ -247,7 +247,7 @@ ${resumo?`<div class="kpis">${resumo}</div>`:""}
 
 /* ---- atividades e horários ---- */
 function startEdit(){adraft=ACTS.map(a=>({...a}));loadDraft()}
-function loadDraft(){draft=actSess(eact).map(s=>({id:s.id,nome:s.nome,data:s.data,dia:s.data?"":String(s.w),ini:s.ini,fim:s.fim,lugares:s.lugares,pagamento:s.pagamento||"",del:false}));armed=false}
+function loadDraft(){draft=actSess(eact).map(s=>({id:s.id,nome:s.nome,data:s.data,dia:s.data?"":String(s.w),ini:s.ini,fim:s.fim,lugares:s.lugares,pagamento:s.pagamento||"",autorizacao:!!s.autorizacao,del:false}));armed=false}
 function renderHor(){
 const arows=adraft.map((a,i)=>`<tr data-i="${i}" data-k="a"><td><input type="text" class="mid" data-f="nome" value="${esc(a.nome)}" aria-label="Nome"></td>
 <td><input type="text" class="wide" data-f="desc" value="${esc(a.desc)}" aria-label="Descrição"></td>
@@ -263,14 +263,15 @@ return`<tr class="${s.del?"del":""}" data-i="${i}" data-k="s"><td><input type="t
 <td><input type="time" data-f="fim" value="${toTime(s.fim)}" aria-label="Fim"${dis}></td>
 <td><input type="number" min="1" max="200" data-f="lugares" value="${esc(s.lugares)}" aria-label="Lugares"${dis}></td>
 <td><input type="number" min="0" step="0.5" data-f="pagamento" value="${esc(s.pagamento||"")}" placeholder="—" aria-label="Valor a pagar"${dis}></td>
+<td><input type="checkbox" data-f="autorizacao"${s.autorizacao?" checked":""} aria-label="Precisa de autorização"${dis}></td>
 <td>${n}</td><td><button type="button" class="btn sm ${s.del?"sec":"ghost"}" data-del="${i}">${s.del?"Repor":"Remover"}</button></td></tr>`}).join("");
 $("view").innerHTML=`<div class="admin">
 <h2>Atividades</h2><p>Cada atividade aparece aos alunos num separador. A regra diz em quantos horários cada aluno se pode inscrever. Se tirar o visto em "Visível aos alunos", a atividade deixa de aparecer na página dos alunos e só a equipa inscreve, aqui na gestão (por exemplo, nas pausas letivas).</p>
 <div class="scroll"><table class="stack ed"><thead><tr><th>Nome</th><th>Descrição para os alunos</th><th>Regra</th><th>Visível aos alunos</th><th>Inscrições até</th><th>Explicações</th></tr></thead><tbody>${arows}</tbody></table></div>
 <div class="row" style="margin-top:12px"><button type="button" class="btn sec" id="addA">+ Nova atividade</button><button type="button" class="btn" style="--c:var(--ter)" id="saveA">Guardar atividades</button></div><div class="msg" id="amsgA"></div>
-<h2 style="margin-top:28px">Horários</h2><p>Para uma sessão numa data, preencha a data. Para um grupo que se repete todas as semanas (como os Skills Labs), deixe a data vazia e escolha o dia da semana. Os alunos inscritos continuam inscritos quando muda a data ou a hora. Se a hora de fim for antes da de início, a sessão acaba no dia seguinte (ex.: uma noite, 21h00–08h30). Em "A pagar", ponha o valor quando a sessão tem custo: aparece aos alunos e no separador Controlo.</p>
+<h2 style="margin-top:28px">Horários</h2><p>Para uma sessão numa data, preencha a data. Para um grupo que se repete todas as semanas (como os Skills Labs), deixe a data vazia e escolha o dia da semana. Os alunos inscritos continuam inscritos quando muda a data ou a hora. Se a hora de fim for antes da de início, a sessão acaba no dia seguinte (ex.: uma noite, 21h00–08h30). Em "A pagar", ponha o valor quando a sessão tem custo. Marque "Autorização" quando é preciso a autorização do encarregado de educação. As duas coisas aparecem no registo das pausas letivas.</p>
 <div class="row" style="margin-bottom:10px"><label for="eact"><b>Atividade</b></label>${actSelect("eact",eact)}</div>
-<div class="scroll"><table class="stack ed"><thead><tr><th>Nome (opcional)</th><th>Data</th><th>Dia</th><th>Início</th><th>Fim</th><th>Lugares</th><th>A pagar (€)</th><th>Inscritos</th><th></th></tr></thead><tbody>${srows||'<tr><td colspan="9">Ainda sem horários.</td></tr>'}</tbody></table></div>
+<div class="scroll"><table class="stack ed"><thead><tr><th>Nome (opcional)</th><th>Data</th><th>Dia</th><th>Início</th><th>Fim</th><th>Lugares</th><th>A pagar (€)</th><th>Autorização</th><th>Inscritos</th><th></th></tr></thead><tbody>${srows||'<tr><td colspan="10">Ainda sem horários.</td></tr>'}</tbody></table></div>
 <div class="row" style="margin-top:12px"><button type="button" class="btn sec" id="addS">+ Acrescentar horário</button><button type="button" class="btn" style="--c:var(--ter)" id="saveS">Guardar horários</button></div><div class="msg" id="amsg"></div></div>`;
 }
 /* ---- alunos ---- */
@@ -298,6 +299,7 @@ const t=e.target;if(t.id==="q"){q=t.value;const pos=t.selectionStart;renderAlu()
 const f=t.dataset.f,tr=t.closest("tr");if(!f||!tr)return;const i=+tr.dataset.i,k=tr.dataset.k;
 if(k==="a"){adraft[i][f]=f==="ativa"?t.checked:t.value;return}
 if(k==="al"){ald[i][f]=t.value;alArmed=false;return}
+if(f==="autorizacao"){draft[i].autorizacao=t.checked;armed=false;return}
 let val=t.value;
 if(f==="ini"||f==="fim")val=val?val.replace(":","h"):"";if(f==="lugares")val=+val;
 if(f==="ini"&&val){const old=draft[i].ini,dur=(mins(draft[i].fim)-mins(old))||50,m=mins(val)+(dur>0?dur:50);draft[i].fim=pad(Math.floor(m/60)%24)+"h"+pad(m%60);const fi=tr.querySelector('[data-f="fim"]');if(fi)fi.value=toTime(draft[i].fim)}
@@ -326,14 +328,14 @@ if(t.id==="addA"){adraft.push({id:"",nome:"",desc:"",modo:"Uma no total",ativa:t
 if(t.id==="saveA"){if(adraft.some(a=>!String(a.nome).trim())){amsg("Falta o nome de uma atividade.",true,"amsgA");return}
 run("guardarAtividades",[adraft.map(({id,nome,desc,modo,ativa,ate,ignoraExp})=>({id,nome,desc,modo,ativa,ate:ate||"",ignoraExp:ignoraExp===true||ignoraExp==="1"}))],"Atividades guardadas. Os alunos já veem as alterações.","amsgA",startEdit);return}
 const d=t.closest("[data-del]");if(d){const i=+d.dataset.del;if(!draft[i].id)draft.splice(i,1);else draft[i].del=!draft[i].del;armed=false;renderHor();return}
-if(t.id==="addS"){const last=draft.filter(x=>!x.del).slice(-1)[0];draft.push({id:"",nome:"",data:"",dia:last?last.dia:"",ini:last?last.ini:"17h05",fim:last?last.fim:"17h55",lugares:last?last.lugares:6,pagamento:"",del:false});armed=false;renderHor();return}
+if(t.id==="addS"){const last=draft.filter(x=>!x.del).slice(-1)[0];draft.push({id:"",nome:"",data:"",dia:last?last.dia:"",ini:last?last.ini:"17h05",fim:last?last.fim:"17h55",lugares:last?last.lugares:6,pagamento:"",autorizacao:false,del:false});armed=false;renderHor();return}
 if(t.id==="saveS"){const keep=draft.filter(x=>!x.del);
 if(keep.some(x=>!x.data&&x.dia==="")){amsg("Em cada horário, preencha a data ou escolha o dia da semana.",true);return}
 if(keep.some(x=>!x.ini||!x.fim)){amsg("Falta preencher as horas de um horário.",true);return}
 if(keep.some(x=>x.data&&dow(x.data)>4)){amsg("Há uma sessão marcada a um sábado ou domingo.",true);return}
 const lost=draft.filter(x=>x.del&&x.id).reduce((a,x)=>a+(state[x.id]||[]).length,0);
 if(lost&&!armed){armed=true;amsg(`Atenção: os horários removidos têm ${lost} inscriç${lost===1?"ão":"ões"}, que vão ser apagadas. Carregue outra vez em "Guardar horários" para confirmar.`,true);return}
-run("guardarSessoes",[eact,keep.map(({id,nome,data,dia,ini,fim,lugares,pagamento})=>({id,nome,data,dia,ini,fim,lugares,pagamento:pagamento===""||pagamento==null?"":String(pagamento)}))],"Horários guardados. Os alunos já veem as alterações.","amsg",loadDraft);return}
+run("guardarSessoes",[eact,keep.map(({id,nome,data,dia,ini,fim,lugares,pagamento,autorizacao})=>({id,nome,data,dia,ini,fim,lugares,autorizacao:!!autorizacao,pagamento:pagamento===""||pagamento==null?"":String(pagamento)}))],"Horários guardados. Os alunos já veem as alterações.","amsg",loadDraft);return}
 const ar=t.closest("[data-adel]");if(ar){const i=+ar.dataset.adel;if(!ald[i].orig)ald.splice(i,1);else ald[i].del=!ald[i].del;alArmed=false;renderAlu();return}
 if(t.id==="addAl"){q="";ald.unshift({orig:"",nome:"",turma:"",exp:"",ativ:ACTS.filter(x=>x.ativa).map(x=>x.id),del:false});renderAlu();const f=view.querySelector('[data-f="nome"]');f&&f.focus();return}
 if(t.id==="saveAl"){const keep=ald.filter(a=>!a.del);
