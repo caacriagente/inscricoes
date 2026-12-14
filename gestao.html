@@ -191,7 +191,7 @@ if(!D)return;
 [...$("vtabs").children].forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
 if(v==="insc")renderInsc();else if(v==="ctl")renderCtl();else if(v==="hor"){if(!adraft)startEdit();renderHor()}else{if(!ald)loadAlunos();renderAlu()}
 }
-function actSelect(id,val){return`<select id="${id}" aria-label="Atividade">${ACTS.map(a=>`<option value="${esc(a.id)}"${a.id===val?" selected":""}>${esc(a.nome)}${a.ativa?"":" (fechada)"}</option>`).join("")}</select>`}
+function actSelect(id,val){return`<select id="${id}" aria-label="Atividade">${ACTS.map(a=>`<option value="${esc(a.id)}"${a.id===val?" selected":""}>${esc(a.nome)}${a.ativa?"":" (só equipa)"}</option>`).join("")}</select>`}
 function renderInsc(){
 const a=AB[act];
 if(!a){$("view").innerHTML='<div class="empty">Ainda não há atividades. Crie uma em "Atividades e horários".</div>';return}
@@ -221,7 +221,7 @@ $("view").innerHTML=`<div class="bar"><label>Atividade ${actSelect("act",act)}</
 <table class="stack"><thead><tr><th>Aluno</th><th>Turma</th>${cols.map(k=>`<th>${k?mLabel(k):"Inscrição"}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length+2}">Todos os alunos estão inscritos.</td></tr>`}</tbody></table>`;
 }
 /* ---- folha de controlo ---- */
-let ctlAll=false;
+let ctlAll=true;
 function renderCtl(){
 const a=AB[act];
 if(!a){$("view").innerHTML='<div class="empty">Ainda não há atividades.</div>';return}
@@ -265,8 +265,8 @@ return`<tr class="${s.del?"del":""}" data-i="${i}" data-k="s"><td><input type="t
 <td><input type="number" min="0" step="0.5" data-f="pagamento" value="${esc(s.pagamento||"")}" placeholder="—" aria-label="Valor a pagar"${dis}></td>
 <td>${n}</td><td><button type="button" class="btn sm ${s.del?"sec":"ghost"}" data-del="${i}">${s.del?"Repor":"Remover"}</button></td></tr>`}).join("");
 $("view").innerHTML=`<div class="admin">
-<h2>Atividades</h2><p>Cada atividade aparece aos alunos num separador. A regra diz em quantos horários cada aluno se pode inscrever. Para esconder uma atividade, tire o visto em "Aberta".</p>
-<div class="scroll"><table class="stack ed"><thead><tr><th>Nome</th><th>Descrição para os alunos</th><th>Regra</th><th>Aberta</th><th>Inscrições até</th><th>Explicações</th></tr></thead><tbody>${arows}</tbody></table></div>
+<h2>Atividades</h2><p>Cada atividade aparece aos alunos num separador. A regra diz em quantos horários cada aluno se pode inscrever. Se tirar o visto em "Visível aos alunos", a atividade deixa de aparecer na página dos alunos e só a equipa inscreve, aqui na gestão (por exemplo, nas pausas letivas).</p>
+<div class="scroll"><table class="stack ed"><thead><tr><th>Nome</th><th>Descrição para os alunos</th><th>Regra</th><th>Visível aos alunos</th><th>Inscrições até</th><th>Explicações</th></tr></thead><tbody>${arows}</tbody></table></div>
 <div class="row" style="margin-top:12px"><button type="button" class="btn sec" id="addA">+ Nova atividade</button><button type="button" class="btn" style="--c:var(--ter)" id="saveA">Guardar atividades</button></div><div class="msg" id="amsgA"></div>
 <h2 style="margin-top:28px">Horários</h2><p>Para uma sessão numa data, preencha a data. Para um grupo que se repete todas as semanas (como os Skills Labs), deixe a data vazia e escolha o dia da semana. Os alunos inscritos continuam inscritos quando muda a data ou a hora. Se a hora de fim for antes da de início, a sessão acaba no dia seguinte (ex.: uma noite, 21h00–08h30). Em "A pagar", ponha o valor quando a sessão tem custo: aparece aos alunos e no separador Controlo.</p>
 <div class="row" style="margin-bottom:10px"><label for="eact"><b>Atividade</b></label>${actSelect("eact",eact)}</div>
