@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Registo das pausas letivas · CAA</title>
 <script>
+(function(){const q=new URLSearchParams(location.search);if(q.has("embed")&&window.parent!==window)document.documentElement.classList.add("embed");else location.replace("gestao.html#pausas")})();
+
 /* Liga esta página ao Apps Script (folha "Inscrições IA CAA 2026-27") sem passar por script.google.com no navegador do aluno */
 window.CAA_API="https://script.google.com/macros/s/AKfycbxrkhs2p9KdPHmLSa1M7Js8zsVGc4teFMPCX7DEWStACze4jxyIwlapxgw1v5iuUjCPxQ/exec";
 window.caaApi=function(fn,args){return fetch(window.CAA_API,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,args:args||[]})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.erro||"Erro");return j.r})};
@@ -107,6 +109,8 @@ tfoot td.nm{text-align:left;background:var(--amarelo)}
 .cards{grid-template-columns:repeat(4,1fr)}input[type=checkbox]{width:13px;height:13px}
 .dias{grid-template-columns:1fr 1fr}.dl{break-inside:avoid}
 body.um .rt,body.um .dl:not(.alvo){display:none!important}body.um .dias{grid-template-columns:1fr}}
+html.embed .hero,html.embed .band,html.embed #app>.lead,html.embed .who{display:none!important}
+html.embed .wrap{max-width:none;padding:0 2px 16px}
 </style>
 </head>
 <body>
@@ -135,7 +139,7 @@ body.um .rt,body.um .dl:not(.alvo){display:none!important}body.um .dias{grid-tem
 <div class="tools noprint">
 <select id="act" aria-label="Atividade"></select>
 <input type="search" id="q" placeholder="Procurar aluno" aria-label="Procurar aluno">
-<select id="turma" aria-label="Turma"></select>
+<select id="turma" aria-label="Ano"></select>
 <select id="mostrar" aria-label="Mostrar">
 <option value="todos">Todos os alunos</option><option value="vai">Só quem vai</option><option value="pend">Só com pagamento ou autorização em falta</option>
 </select>
@@ -183,7 +187,7 @@ function render(){
  const a=AB[act];
  $("act").innerHTML=ACTS.map(x=>`<option value="${esc(x.id)}"${x.id===act?" selected":""}>${esc(x.nome)}</option>`).join("");
  const grupos=(D.grupos||[]);
- $("turma").innerHTML='<option value="">Todas as turmas</option>'+grupos.map(([g])=>`<option${g===turma?" selected":""}>${esc(g)}</option>`).join("");
+ $("turma").innerHTML='<option value="">Todos os anos</option>'+grupos.map(([g])=>`<option${g===turma?" selected":""}>${esc(g)}</option>`).join("");
  $("mostrar").value=mostrar;
  if(!a){$("cards").innerHTML="";$("tab").innerHTML="";return}
  $("lt").textContent=a.nome;
@@ -197,7 +201,7 @@ function render(){
   return h+"</div>"}).join("")||'<div class="card">Esta atividade ainda não tem dias. Acrescente-os na gestão.</div>';
  // tabela
  const sub=s=>1+(s.pagamento?1:0)+(s.autorizacao?1:0);
- let h1='<tr><th class="nm" rowspan="2">Aluno</th><th rowspan="2">Turma</th>'+ss.map(s=>`<th class="day" style="${cor(s)}" colspan="${sub(s)}">${esc(diaLbl(s))}<small>${esc(s.nome||"")}</small></th>`).join("")+"</tr>";
+ let h1='<tr><th class="nm" rowspan="2">Aluno</th><th rowspan="2">Ano</th>'+ss.map(s=>`<th class="day" style="${cor(s)}" colspan="${sub(s)}">${esc(diaLbl(s))}<small>${esc(s.nome||"")}</small></th>`).join("")+"</tr>";
  let h2="<tr>"+ss.map(s=>`<th class="first">Vai</th>`+(s.pagamento?`<th>Pago<br>${esc(s.pagamento)} €</th>`:"")+(s.autorizacao?"<th>Autoriz.</th>":"")).join("")+"</tr>";
  const ql=q.trim().toLowerCase();let body="",shown=0;
  grupos.forEach(([g,ns])=>{if(turma&&g!==turma)return;
