@@ -143,6 +143,7 @@ input[type=checkbox]{accent-color:var(--ter)}
 <select id="aluno"><option value="">Escolhe o teu nome…</option></select>
 <div class="hint" id="hint">A carregar…</div>
 </div>
+<div id="conteudo" hidden>
 <div class="tabs acts" id="acts" role="tablist" aria-label="Atividades"></div>
 <p class="desc" id="desc"></p>
 <div class="tabs months" id="tabs" role="tablist" aria-label="Meses"></div>
@@ -152,6 +153,7 @@ input[type=checkbox]{accent-color:var(--ter)}
 <div class="bar"><label><input type="checkbox" id="falta"> Mostrar só quem ainda não está inscrito</label><span id="tot"></span></div>
 <table class="stack" id="resumo"></table>
 <p class="foot" id="foot"></p>
+</div>
 </div>
 <footer class="band"><div class="in"><span class="t">Este é o teu espaço. Aproveita-o.</span><span><a href="gestao.html">Equipa do CAA</a></span><span class="sq" aria-hidden="true"><i style="background:#7687c3"></i><i style="background:#5fc4e1"></i><i style="background:#56baa2"></i><i style="background:#ffcd00"></i><i style="background:#f7a941"></i><i style="background:#ee7219"></i><i style="background:#ea5045"></i><i style="background:#ef798a"></i></span></div></footer>
 <script>
@@ -182,6 +184,7 @@ const fimM=s=>{const a=mins(s.ini),b=mins(s.fim);return b<=a?b+1440:b};
 const horas=s=>esc(s.ini)+"–"+esc(s.fim)+(mins(s.fim)<=mins(s.ini)?" (dia seguinte)":"");
 const dCurta=d=>{const p=d.split("-");return(+p[2])+"/"+(+p[1])};
 function conflict(n,s){const a=mins(s.ini),b=Math.min(fimM(s),1440);return(CFG.explicacoes[n]||[]).some(k=>{const[d,t]=k.split("-");if(+d!==s.w)return false;const x=mins(t);return x<b&&x+50>a})}
+function psic(n,s,datas){const a=mins(s.ini),b=Math.min(fimM(s),1440);return((CFG.psicologia||{})[n]||[]).some(p=>{if(p.dia!==s.w)return false;if(datas&&s.data&&p.datas.length&&!p.datas.includes(s.data))return false;return mins(p.ini)<b&&fimM(p)>a})}
 function sameRule(a,s,x){if(x.atividade!==s.atividade)return false;if(a.modo==="Uma no total")return true;if(a.modo==="Uma por mês")return!s.data||!x.data||s.m===x.m;return false}
 function overlap(a,b){if(!(mins(a.ini)<fimM(b)&&mins(b.ini)<fimM(a)))return false;return(a.data&&b.data&&a.data===b.data)||(!a.data&&!b.data&&a.w===b.w)}
 function setData(d){
@@ -197,11 +200,12 @@ function init(cfg){
 CFG=cfg;cfg.grupos.forEach(([g,ns])=>ns.forEach(n=>GOF[n]=g));
 try{const v=localStorage.getItem("caa-atividade");if(v)act=v}catch(e){}
 setData(cfg);
-try{const v=localStorage.getItem("ia-aluno");if(GOF[v])me=v}catch(e){}
 $("aluno").innerHTML='<option value="">Escolhe o teu nome…</option>'+cfg.grupos.map(([g,ns])=>`<optgroup label="${esc(g)}">${ns.map(n=>`<option${n===me?" selected":""}>${esc(n)}</option>`).join("")}</optgroup>`).join("");
 msg("");render();
 }
 function render(){
+$("conteudo").hidden=!me;
+if(!me){$("hint").textContent="Escolhe o teu nome para veres as atividades em que te podes inscrever.";return}
 const vis=visActs();if(!vis.some(x=>x.id===act)){act=(vis[0]||{}).id||"";fixTab()}
 const a=AB[act];
 $("acts").innerHTML=vis.map(x=>{const ok=me&&mineOf(me,x.id).length;return`<button role="tab" aria-selected="${x.id===act}" data-act="${esc(x.id)}">${esc(x.nome)}${ok?"<small>✓</small>":""}</button>`}).join("");
@@ -215,15 +219,15 @@ $("tabs").hidden=!showTabs;
 $("tabs").innerHTML=showTabs?months.map(k=>{const s=mine.find(x=>x.m===k);return`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${mLabel(k)}${s?"<small>✓ "+dd(s)+"</small>":""}</button>`}).join(""):"";
 const shown=showTabs?all.filter(s=>!s.m||s.m===tab):all;
 let h;
-if(!me)h="Escolhe o teu nome para veres os horários em que podes participar. Só aparecem disponíveis as horas em que não tens explicação.";
+if(!me)h="Escolhe o teu nome para veres os horários em que podes participar. Só aparecem disponíveis as horas em que não tens explicação nem psicologia.";
 else if(!all.length)h=GOF[me]+" · Os horários desta atividade ainda não estão definidos.";
 else if(a.modo==="Uma por mês"){const cur=mine.find(x=>x.m===tab);h=`${GOF[me]} · ${cur?"Já estás inscrito este mês. Podes mudar para outro horário.":"Ainda não estás inscrito em "+(tab?MN[+tab.slice(5)-1]:"nenhuma sessão")+"."}`}
 else if(a.modo==="Uma no total")h=`${GOF[me]} · ${mine.length?"Estás inscrito: "+lbl(mine[0])+". Podes mudar para outro horário.":"Escolhe um horário."}`;
 else h=`${GOF[me]} · ${mine.length?"Estás inscrito em "+mine.length+" horário"+(mine.length>1?"s":"")+".":"Podes inscrever-te em vários horários."}`;
 $("hint").textContent=h;
 $("list").innerHTML=shown.map(s=>{
-const l=lista(s),n=l.length,MAX=s.lugares,isMine=me&&l.includes(me),past=s.data&&s.data<TODAY,fechado=!!(a.ate&&TODAY>a.ate),conf=me&&!a.ignoraExp&&conflict(me,s);
-const own=me&&CFG.horaGrupo[s.key]===GOF[me];
+const l=lista(s),n=l.length,MAX=s.lugares,isMine=me&&l.includes(me),past=s.data&&s.data<TODAY,fechado=!!(a.ate&&TODAY>a.ate),conf=me&&!a.ignoraExp&&conflict(me,s),cpsi=me&&!a.ignoraExp&&!conf&&psic(me,s,true);
+const own=me&&!cpsi&&psic(me,s,false);
 const swap=me&&!isMine&&mine.some(x=>sameRule(a,s,x));
 const clash=me&&!isMine&&SESS.some(x=>x.atividade!==act&&lista(x).includes(me)&&overlap(s,x));
 let btn="",st="";
@@ -232,6 +236,7 @@ else if(past)st="Já decorreu";
 else if(fechado)st="Inscrições fechadas";
 else if(!me)btn=`<button class="btn" disabled>Inscrever</button>`;
 else if(conf)st="Tens explicação a esta hora";
+else if(cpsi)st="Tens psicologia a esta hora";
 else if(clash)st="Tens outra atividade a esta hora";
 else if(n>=MAX)st="Cheio";
 else btn=`<button class="btn" data-in="${esc(s.id)}">${swap?"Mudar para aqui":"Inscrever"}</button>`;
@@ -239,7 +244,7 @@ let dt;
 if(s.data){const p=s.data.split("-");dt=`<div class="date"><b>${+p[2]} ${MS[+p[1]-1]}</b><span>${DAYN[s.w]}</span></div>`}
 else dt=`<div class="date wk"><b>${cap(DAYN[s.w])}</b><span>todas as semanas</span></div>`;
 return`<div class="slot${isMine?" mine":""}" style="--c:var(${COL[s.w]})">${dt}
-<div><div class="time">${s.nome?esc(s.nome)+" · ":""}${horas(s)}${own?'<span class="tag">o teu horário de psicologia</span>':""}${s.pagamento?`<span class="tag">${esc(s.pagamento)} € · pagar no CAA</span>`:""}</div>
+<div><div class="time">${s.nome?esc(s.nome)+" · ":""}${horas(s)}${own?'<span class="tag">hora da tua psicologia · não há sessão neste dia</span>':""}${s.pagamento?`<span class="tag">${esc(s.pagamento)} € · pagar no CAA</span>`:""}</div>
 <div class="seats" aria-label="${n} de ${MAX} lugares ocupados">${MAX<=12?Array.from({length:MAX},(_,i)=>`<i class="${i<n?"f":""}"></i>`).join(""):""}<span class="names">&nbsp;${Math.max(0,MAX-n)} livre${MAX-n===1?"":"s"}</span></div>
 <div class="names">${l.map(x=>esc(short(x))).join(", ")||"Ainda sem inscritos"}</div></div>
 <div class="act">${st?`<span class="state">${esc(st)}</span>`:""}${btn}</div></div>`}).join("")||`<div class="empty">${all.length?"Não há horários neste mês.":"Os horários desta atividade ainda não estão definidos. Volta a espreitar em breve."}</div>`;
@@ -249,7 +254,7 @@ const perMonth=a.modo==="Uma por mês"&&months.length>0;
 const cols=perMonth?months:[""];
 const only=$("falta").checked;let missing=0;
 const rows=CFG.grupos.flatMap(([g,ns])=>ns.filter(n=>eleg(n,act)).map(n=>{const ms=mineOf(n,act);const cells=cols.map(k=>{const ss=perMonth?ms.filter(x=>x.m===k||!x.m):ms;if(!ss.length){missing++;return'<td class="no">—</td>'}return`<td>${ss.map(x=>esc(lbl(x))).join("<br>")}</td>`});const miss=cells.some(c=>c.includes('class="no"'));return(!only||miss)?`<tr><td>${esc(n)}</td><td>${esc(g)}</td>${cells.join("")}</tr>`:""})).join("");
-$("resumo").innerHTML=`<thead><tr><th>Aluno</th><th>Grupo</th>${cols.map(k=>`<th>${k?mLabel(k):"Inscrição"}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length+2}">Todos os alunos estão inscritos.</td></tr>`}</tbody>`;
+$("resumo").innerHTML=`<thead><tr><th>Aluno</th><th>Ano</th>${cols.map(k=>`<th>${k?mLabel(k):"Inscrição"}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length+2}">Todos os alunos estão inscritos.</td></tr>`}</tbody>`;
 const total=Object.keys(GOF).filter(n=>eleg(n,act)).length*cols.length;$("tot").textContent=`${total-missing} de ${total} inscriç${total===1?"ão":"ões"} feitas`;
 $("foot").textContent=a.modo==="Uma por mês"?'Cada aluno escolhe uma sessão por mês. Para mudar, carrega em "Mudar para aqui" noutra sessão do mesmo mês.':a.modo==="Uma no total"?'Cada aluno escolhe um horário. Para mudar, carrega em "Mudar para aqui" noutro horário.':"Cada aluno pode inscrever-se em vários horários.";
 }
@@ -260,7 +265,7 @@ google.script.run.withSuccessHandler(r=>{busy=false;setData(r);msg(ok);render()}
 }
 function refresh(){google.script.run.withSuccessHandler(c=>{setData(c);render()}).estado()}
 /* ---- alunos ---- */
-$("aluno").addEventListener("change",e=>{me=e.target.value;try{localStorage.setItem("ia-aluno",me)}catch(_){}msg("");render()});
+$("aluno").addEventListener("change",e=>{me=e.target.value;msg("");render()});
 $("falta").addEventListener("change",()=>CFG&&render());
 $("acts").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;act=b.dataset.act;try{localStorage.setItem("caa-atividade",act)}catch(_){}fixTab();msg("");render()});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;msg("");render()});
