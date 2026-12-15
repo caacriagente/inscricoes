@@ -153,7 +153,7 @@ input[type=checkbox]{accent-color:var(--ter)}
 @media(max-width:700px){.hero{min-height:0;padding-bottom:26px}.tan{width:96px}.stk{display:none}.lead{padding-right:0}.hero h1{font-size:clamp(32px,10vw,48px)}}
 @media print{.hero,.band,.lead{display:none!important}}
 body.larga .wrap,body.larga .hero .in,body.larga .band .in{max-width:1240px}
-iframe.pau{display:block;width:100%;height:calc(100vh - 24px);min-height:560px;border:0;background:#fff}
+iframe.pau{display:block;width:100%;height:700px;border:0;background:#fff}
 </style>
 </head>
 <body>
@@ -179,7 +179,7 @@ iframe.pau{display:block;width:100%;height:calc(100vh - 24px);min-height:560px;b
 
 <section id="app" hidden>
 <div class="row top"><div class="tabs" id="vtabs" role="tablist">
-<button role="tab" data-v="insc">Inscrições</button><button role="tab" data-v="ctl">Controlo</button><button role="tab" data-v="hor">Atividades e horários</button><button role="tab" data-v="alu">Alunos</button><button role="tab" data-v="pau">Pausas letivas</button>
+<button role="tab" data-v="pau">Inscrições</button><button role="tab" data-v="hor">Atividades e horários</button><button role="tab" data-v="alu">Alunos</button>
 </div><span class="who2"><span id="who"></span> · <button class="link" id="sair">Sair</button></span></div>
 <div class="msg" id="msg" role="status"></div>
 <div id="view"></div>
@@ -188,7 +188,7 @@ iframe.pau{display:block;width:100%;height:calc(100vh - 24px);min-height:560px;b
 <footer class="band"><div class="in"><span class="t">Centro de Apoio ao Aluno · Criagente</span><span><a href="./">Página dos alunos</a></span><span class="sq" aria-hidden="true"><i style="background:#7687c3"></i><i style="background:#5fc4e1"></i><i style="background:#56baa2"></i><i style="background:#ffcd00"></i><i style="background:#f7a941"></i><i style="background:#ee7219"></i><i style="background:#ea5045"></i><i style="background:#ef798a"></i></span></div></footer>
 <script>
 {
-let TOK="",WHO="",D=null,ACTS=[],AB={},SESS=[],BYID={},state={},ALU=[],v="insc",act="",eact="",draft=null,adraft=null,ald=null,armed=false,alArmed=false,past=false,only=false,busy=false,q="";
+let TOK="",WHO="",D=null,ACTS=[],AB={},SESS=[],BYID={},state={},ALU=[],v="pau",act="",eact="",draft=null,adraft=null,ald=null,armed=false,alArmed=false,past=false,only=false,busy=false,q="";
 const MN=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],MS=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
 const DAYN=["segunda","terça","quarta","quinta","sexta","sábado","domingo"],COL=["--seg","--ter","--qua","--qui","--sex","--sex","--sex"];
 const MODOS=["Uma no total","Uma por mês","Várias"];
@@ -226,10 +226,10 @@ if(busy)return;busy=true;amsg("A guardar…",false,where);
 api(fn,...args).then(d=>{busy=false;setD(d);after&&after();render();amsg(ok,false,where)}).catch(e=>{if(!fail(e))amsg(e.message||"Não foi possível guardar.",true,where)});
 }
 /* ---- entrar / sair ---- */
-function sair(){TOK="";try{sessionStorage.removeItem("caa-gestao")}catch(_){}$("app").hidden=true;$("login").hidden=false;D=null;draft=adraft=ald=null}
+function sair(){window.CAA_SESSAO=null;if($("view"))$("view").innerHTML="";TOK="";try{sessionStorage.removeItem("caa-gestao")}catch(_){}$("app").hidden=true;$("login").hidden=false;D=null;draft=adraft=ald=null}
 function abrir(){
 $("lmsg").textContent="A carregar…";
-api("dadosGestao").then(d=>{setD(d);$("login").hidden=true;$("app").hidden=false;$("who").textContent=WHO;$("lmsg").textContent="";render()})
+api("dadosGestao").then(d=>{setD(d);window.CAA_SESSAO={tok:TOK,who:WHO,sair:()=>{sair();$("lmsg").className="msg err";$("lmsg").textContent="A sessão terminou. Entre outra vez."}};$("login").hidden=true;$("app").hidden=false;$("who").textContent=WHO;$("lmsg").textContent="";render()})
 .catch(e=>{sair();$("lmsg").textContent=(e&&e.message)||"Não foi possível carregar.";$("lmsg").className="msg err"});
 }
 $("loginf").addEventListener("submit",e=>{e.preventDefault();$("lmsg").className="msg";$("lmsg").textContent="A verificar…";
@@ -399,7 +399,7 @@ const lost=ald.filter(a=>a.del&&a.orig).reduce((s,a)=>s+nInsc(a.orig),0);
 if(lost&&!alArmed){alArmed=true;amsg(`Atenção: os alunos removidos têm ${lost} inscriç${lost===1?"ão":"ões"}, que vão ser apagadas. Carregue outra vez em "Guardar alunos" para confirmar.`,true,"amsgAl");return}
 run("guardarAlunos",[keep.map(({orig,nome,turma,exp,ativ})=>({orig,nome,turma,exp,ativ}))],"Alunos guardados. A lista da página de inscrições já está atualizada.","amsgAl",loadAlunos);return}
 });
-if(/pausas/.test(location.hash))v="pau";
+window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||!e.data.caaAltura)return;const f=document.querySelector("iframe.pau");if(f)f.style.height=e.data.caaAltura+"px"});
 try{const s=JSON.parse(sessionStorage.getItem("caa-gestao")||"null");if(s){TOK=s[0];WHO=s[1];abrir()}}catch(_){}
 }
 </script>
