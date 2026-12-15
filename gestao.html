@@ -152,6 +152,8 @@ input[type=checkbox]{accent-color:var(--ter)}
 .sq{display:flex;gap:4px}.sq i{width:13px;height:13px;display:block}
 @media(max-width:700px){.hero{min-height:0;padding-bottom:26px}.tan{width:96px}.stk{display:none}.lead{padding-right:0}.hero h1{font-size:clamp(32px,10vw,48px)}}
 @media print{.hero,.band,.lead{display:none!important}}
+body.larga .wrap,body.larga .hero .in,body.larga .band .in{max-width:1240px}
+iframe.pau{display:block;width:100%;height:calc(100vh - 24px);min-height:560px;border:0;background:#fff}
 </style>
 </head>
 <body>
@@ -177,13 +179,13 @@ input[type=checkbox]{accent-color:var(--ter)}
 
 <section id="app" hidden>
 <div class="row top"><div class="tabs" id="vtabs" role="tablist">
-<button role="tab" data-v="insc">Inscrições</button><button role="tab" data-v="ctl">Controlo</button><button role="tab" data-v="hor">Atividades e horários</button><button role="tab" data-v="alu">Alunos</button>
+<button role="tab" data-v="insc">Inscrições</button><button role="tab" data-v="ctl">Controlo</button><button role="tab" data-v="hor">Atividades e horários</button><button role="tab" data-v="alu">Alunos</button><button role="tab" data-v="pau">Pausas letivas</button>
 </div><span class="who2"><span id="who"></span> · <button class="link" id="sair">Sair</button></span></div>
 <div class="msg" id="msg" role="status"></div>
 <div id="view"></div>
 </section>
 </div>
-<footer class="band"><div class="in"><span class="t">Centro de Apoio ao Aluno · Criagente</span><span><a href="pausas.html">Registo das pausas letivas</a> · <a href="./">Página dos alunos</a></span><span class="sq" aria-hidden="true"><i style="background:#7687c3"></i><i style="background:#5fc4e1"></i><i style="background:#56baa2"></i><i style="background:#ffcd00"></i><i style="background:#f7a941"></i><i style="background:#ee7219"></i><i style="background:#ea5045"></i><i style="background:#ef798a"></i></span></div></footer>
+<footer class="band"><div class="in"><span class="t">Centro de Apoio ao Aluno · Criagente</span><span><a href="./">Página dos alunos</a></span><span class="sq" aria-hidden="true"><i style="background:#7687c3"></i><i style="background:#5fc4e1"></i><i style="background:#56baa2"></i><i style="background:#ffcd00"></i><i style="background:#f7a941"></i><i style="background:#ee7219"></i><i style="background:#ea5045"></i><i style="background:#ef798a"></i></span></div></footer>
 <script>
 {
 let TOK="",WHO="",D=null,ACTS=[],AB={},SESS=[],BYID={},state={},ALU=[],v="insc",act="",eact="",draft=null,adraft=null,ald=null,armed=false,alArmed=false,past=false,only=false,busy=false,q="";
@@ -234,13 +236,15 @@ $("loginf").addEventListener("submit",e=>{e.preventDefault();$("lmsg").className
 caaApi("entrar",[$("u").value,$("p").value]).then(r=>{TOK=r.token;WHO=r.utilizador;try{sessionStorage.setItem("caa-gestao",JSON.stringify([TOK,WHO]))}catch(_){}$("p").value="";abrir()})
 .catch(er=>{$("lmsg").className="msg err";$("lmsg").textContent=(er&&er.message)||"Não foi possível entrar."})});
 $("sair").addEventListener("click",sair);
-$("vtabs").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;v=b.dataset.v;msg("");render()});
+$("vtabs").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;const antes=v;v=b.dataset.v;msg("");if(antes==="pau"&&v!=="pau"){document.body.classList.remove("larga");$("view").innerHTML="<p>A atualizar…</p>";api("dadosGestao").then(d=>{setD(d);render()}).catch(()=>render());return}render()});
 /* ---- desenho ---- */
 function render(){
 if(!D)return;
 [...$("vtabs").children].forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
-if(v==="insc")renderInsc();else if(v==="ctl")renderCtl();else if(v==="hor"){if(!adraft)startEdit();renderHor()}else{if(!ald)loadAlunos();renderAlu()}
+if(v==="insc")renderInsc();else if(v==="ctl")renderCtl();else if(v==="hor"){if(!adraft)startEdit();renderHor()}else if(v==="pau")renderPau();else{if(!ald)loadAlunos();renderAlu()}
+document.body.classList.toggle("larga",v==="pau");
 }
+function renderPau(){if($("view").querySelector("iframe.pau"))return;$("view").innerHTML='<iframe class="pau" src="pausas.html?embed=1" title="Registo das pausas letivas"></iframe>'}
 function actSelect(id,val){return`<select id="${id}" aria-label="Atividade">${ACTS.map(a=>`<option value="${esc(a.id)}"${a.id===val?" selected":""}>${esc(a.nome)}${a.ativa?"":" (só equipa)"}</option>`).join("")}</select>`}
 function renderInsc(){
 const a=AB[act];
@@ -268,7 +272,7 @@ $("view").innerHTML=`<div class="bar"><label>Atividade ${actSelect("act",act)}</
 <div class="list">${cards}</div>
 <h2>Resumo · ${esc(a.nome)}</h2>
 <div class="bar"><label><input type="checkbox" id="only"${only?" checked":""}> Mostrar só quem ainda não está inscrito</label><span>${total-missing} de ${total} inscriç${total===1?"ão":"ões"} feitas</span></div>
-<table class="stack"><thead><tr><th>Aluno</th><th>Turma</th>${cols.map(k=>`<th>${k?mLabel(k):"Inscrição"}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length+2}">Todos os alunos estão inscritos.</td></tr>`}</tbody></table>`;
+<table class="stack"><thead><tr><th>Aluno</th><th>Ano</th>${cols.map(k=>`<th>${k?mLabel(k):"Inscrição"}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="${cols.length+2}">Todos os alunos estão inscritos.</td></tr>`}</tbody></table>`;
 }
 /* ---- folha de controlo ---- */
 let ctlAll=true;
@@ -291,7 +295,7 @@ $("view").innerHTML=`<div class="bar noprint"><label>Atividade ${actSelect("act"
 <h2 class="printonly">${esc(a.nome)} · folha de controlo</h2>
 ${resumo?`<div class="kpis">${resumo}</div>`:""}
 <p class="names noprint">Carregue em <b>+</b> para inscrever um aluno ou em <b>✓</b> para o tirar. Marque a caixa "Pago" quando o aluno pagar. As alterações ficam logo guardadas.</p>
-<div class="scroll"><table class="ctl"><thead><tr><th>Aluno</th><th>Turma</th>${head}</tr></thead><tbody>${rows||`<tr><td colspan="${2+ss.length*2}">Ainda não há inscritos.</td></tr>`}</tbody><tfoot><tr><td colspan="2"><b>Total</b></td>${tot}</tr></tfoot></table></div>
+<div class="scroll"><table class="ctl"><thead><tr><th>Aluno</th><th>Ano</th>${head}</tr></thead><tbody>${rows||`<tr><td colspan="${2+ss.length*2}">Ainda não há inscritos.</td></tr>`}</tbody><tfoot><tr><td colspan="2"><b>Total</b></td>${tot}</tr></tfoot></table></div>
 <p class="foot printonly">Impresso a ${new Date().toLocaleString("pt-PT")}</p>`;
 }
 
@@ -332,14 +336,14 @@ const turmas=[...new Set(ald.map(a=>a.turma).filter(Boolean))].sort((a,b)=>a.loc
 const ql=q.trim().toLowerCase();
 const rows=ald.map((a,i)=>{if(ql&&!(a.nome+" "+a.turma).toLowerCase().includes(ql))return"";const dis=a.del?" disabled":"";const n=a.orig?nInsc(a.orig):0;
 return`<tr class="${a.del?"del":""}" data-i="${i}" data-k="al"><td><input type="text" class="mid" data-f="nome" value="${esc(a.nome)}" aria-label="Nome"${dis}></td>
-<td><input type="text" data-f="turma" list="turmas" value="${esc(a.turma)}" aria-label="Turma" style="min-width:110px"${dis}></td>
+<td><input type="text" data-f="turma" list="turmas" value="${esc(a.turma)}" aria-label="Ano" style="min-width:110px"${dis}></td>
 <td><input type="text" class="exp" data-f="exp" value="${esc(a.exp)}" placeholder="ex.: seg 08h10; sex 10h10" aria-label="Explicações"${dis}></td>
 <td class="acts2">${ACTS.map(x=>`<label title="${esc(x.nome)}"><input type="checkbox" data-av="${esc(x.id)}"${a.ativ.includes(x.id)?" checked":""}${dis}> ${esc(x.nome)}</label>`).join("")}</td><td>${n}</td><td><button type="button" class="btn sm ${a.del?"sec":"ghost"}" data-adel="${i}">${a.del?"Repor":"Remover"}</button></td></tr>`}).join("");
 $("view").innerHTML=`<div class="admin">
-<h2>Alunos</h2><p>Os alunos aparecem na lista da página de inscrições, agrupados por turma. Nas explicações, escreva o dia e a hora de início de cada uma, separados por ponto e vírgula (ex.: <b>seg 08h10; sex 10h10</b>). Cada explicação conta como 50 minutos e bloqueia as sessões a essa hora. Se mudar o nome de um aluno, as inscrições dele acompanham a mudança. Em "Atividades", marque aquelas em que o aluno se pode inscrever.</p>
-<div class="bar"><label>Procurar <input type="text" id="q" value="${esc(q)}" placeholder="Nome ou turma" style="width:220px"></label><span>${ald.filter(a=>!a.del).length} alunos</span></div>
+<h2>Alunos</h2><p>Os alunos aparecem na lista da página de inscrições, agrupados por ano. Nas explicações, escreva o dia e a hora de início de cada uma, separados por ponto e vírgula (ex.: <b>seg 08h10; sex 10h10</b>). Cada explicação conta como 50 minutos e bloqueia as sessões a essa hora. Se mudar o nome de um aluno, as inscrições dele acompanham a mudança. Em "Atividades", marque aquelas em que o aluno se pode inscrever.</p>
+<div class="bar"><label>Procurar <input type="text" id="q" value="${esc(q)}" placeholder="Nome ou ano" style="width:220px"></label><span>${ald.filter(a=>!a.del).length} alunos</span></div>
 <datalist id="turmas">${turmas.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>
-<div class="scroll"><table class="stack ed"><thead><tr><th>Nome</th><th>Turma</th><th>Explicações</th><th>Atividades</th><th>Inscrições</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="5">Nenhum aluno encontrado.</td></tr>'}</tbody></table></div>
+<div class="scroll"><table class="stack ed"><thead><tr><th>Nome</th><th>Ano</th><th>Explicações</th><th>Atividades</th><th>Inscrições</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="5">Nenhum aluno encontrado.</td></tr>'}</tbody></table></div>
 <div class="row" style="margin-top:12px"><button type="button" class="btn sec" id="addAl">+ Novo aluno</button><button type="button" class="btn" style="--c:var(--ter)" id="saveAl">Guardar alunos</button></div><div class="msg" id="amsgAl"></div></div>`;
 }
 /* ---- eventos ---- */
@@ -389,12 +393,13 @@ run("guardarSessoes",[eact,keep.map(({id,nome,data,dia,ini,fim,lugares,pagamento
 const ar=t.closest("[data-adel]");if(ar){const i=+ar.dataset.adel;if(!ald[i].orig)ald.splice(i,1);else ald[i].del=!ald[i].del;alArmed=false;renderAlu();return}
 if(t.id==="addAl"){q="";ald.unshift({orig:"",nome:"",turma:"",exp:"",ativ:ACTS.filter(x=>x.ativa).map(x=>x.id),del:false});renderAlu();const f=view.querySelector('[data-f="nome"]');f&&f.focus();return}
 if(t.id==="saveAl"){const keep=ald.filter(a=>!a.del);
-if(keep.some(a=>!a.nome.trim()||!a.turma.trim())){amsg("Cada aluno precisa de nome e turma.",true,"amsgAl");return}
+if(keep.some(a=>!a.nome.trim()||!a.turma.trim())){amsg("Cada aluno precisa de nome e ano.",true,"amsgAl");return}
 if(keep.some(a=>!a.ativ.length)){amsg("Cada aluno precisa de pelo menos uma atividade marcada.",true,"amsgAl");return}
 const lost=ald.filter(a=>a.del&&a.orig).reduce((s,a)=>s+nInsc(a.orig),0);
 if(lost&&!alArmed){alArmed=true;amsg(`Atenção: os alunos removidos têm ${lost} inscriç${lost===1?"ão":"ões"}, que vão ser apagadas. Carregue outra vez em "Guardar alunos" para confirmar.`,true,"amsgAl");return}
 run("guardarAlunos",[keep.map(({orig,nome,turma,exp,ativ})=>({orig,nome,turma,exp,ativ}))],"Alunos guardados. A lista da página de inscrições já está atualizada.","amsgAl",loadAlunos);return}
 });
+if(/pausas/.test(location.hash))v="pau";
 try{const s=JSON.parse(sessionStorage.getItem("caa-gestao")||"null");if(s){TOK=s[0];WHO=s[1];abrir()}}catch(_){}
 }
 </script>
